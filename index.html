@@ -227,7 +227,7 @@ kbd{font:500 11px var(--ui);color:var(--muted);border:1px solid var(--line-2);bo
 .shortcuts dt{text-align:right}
 .shortcuts dd{margin:0}
 
-.regions{position:absolute;top:24px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;z-index:7;max-width:calc(100% - 700px);overflow-x:auto;scrollbar-width:none}
+.regions{position:absolute;top:24px;left:calc((100% - var(--tr,420px) + 330px) / 2);transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;z-index:7;max-width:calc(100% - 350px - var(--tr,420px));overflow-x:auto;scrollbar-width:none}
 .regions::-webkit-scrollbar{display:none}
 .regions button{flex-shrink:0;display:flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:500;color:var(--ink-2);white-space:nowrap;transition:background .15s,color .15s}
 .regions button:hover:not([aria-pressed="true"]){background:var(--hema-soft);color:var(--ink)}
@@ -239,7 +239,7 @@ kbd{font:500 11px var(--ui);color:var(--muted);border:1px solid var(--line-2);bo
 @media (max-width:1500px) and (min-width:861px){
   .search-trigger{min-width:0;width:44px;padding:0;justify-content:center}
   .search-trigger span,.search-trigger kbd{display:none}
-  .regions{left:330px;transform:none;max-width:calc(100% - 330px - 136px)}
+  .regions{transform:translateX(-50%)}
 }
 .mobile-only{display:none!important}
 /* ---------- Research mode ---------- */
@@ -404,7 +404,8 @@ button.chip-sm:hover{border-color:var(--hema);color:var(--ink)}
 
   <nav class="top-actions" aria-label="Explorer tools">
     <button class="search-trigger surface" id="searchBtn" aria-label="Search structures" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search 3,000+ structures</span><kbd>/</kbd></button>
-    <button class="xr-btn" id="xrBtn" hidden><svg class="i" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-4l-3-3-3 3H5a2 2 0 0 1-2-2Z"/><circle cx="8" cy="11" r="1.5"/><circle cx="16" cy="11" r="1.5"/></svg><span>Enter MR</span></button>
+    <button class="xr-btn" id="xrBtn" hidden><svg class="i" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-4l-3-3-3 3H5a2 2 0 0 1-2-2Z"/><circle cx="8" cy="11" r="1.5"/><circle cx="16" cy="11" r="1.5"/></svg><span>Enter VR</span></button>
+    <button class="xr-btn" id="xrBtnAR" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="m12 7 4 2.3v4.4L12 16l-4-2.3V9.3Z"/></svg><span>Enter AR</span></button>
     <button class="icon-btn surface" id="infoBtn" aria-label="About this atlas"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></button>
   </nav>
 
@@ -489,6 +490,8 @@ button.chip-sm:hover{border-color:var(--hema);color:var(--ink)}
   </div>
 
 
+  <script>(function(){var ta=document.querySelector('.top-actions');if(!ta)return;function f(){document.documentElement.style.setProperty('--tr',(ta.getBoundingClientRect().width+48)+'px');}f();if(window.ResizeObserver)new ResizeObserver(f).observe(ta);window.addEventListener('resize',f);})();</script>
+  <div id="xrResume" hidden style="position:absolute;inset:0;z-index:90;display:grid;place-items:center;background:rgba(15,21,25,.45)"><div class="surface" style="border-radius:16px;padding:22px 24px;text-align:center;max-width:340px"><p style="margin:0 0 14px;font-size:15px;color:var(--ink-2)">Ready to continue in the other mode.</p><button class="xr-btn" id="xrResumeBtn" style="margin:0 auto"><span>Continue</span></button></div></div>
   <div class="loading surface" id="loading" role="status">
     <strong>Preparing the anatomy</strong>
     <span id="loadText">0%</span>
@@ -538,7 +541,7 @@ button.chip-sm:hover{border-color:var(--hema);color:var(--ink)}
         <section><h3>Show and hide</h3><p>Pick a <b>region</b> in the top bar, or turn body <b>systems</b> on and off in the panel on the left. <b>Context</b> keeps the rest of the body faintly visible.</p></section>
         <section><h3>Look inside</h3><p>Open the magnifier on the right. Choose <b>Lens</b>, <b>X-ray</b>, <b>Cutaway</b> or <b>Peel</b>, then pick how deep to go: skin, muscle, bone or vessels. The lens follows your pointer and can be locked to a selection.</p></section>
         <section><h3>Labels and explode</h3><p>The tag button turns labels on and off; a dashed label means the structure is hidden behind something. Use the <b>Explode</b> slider to pull the body apart.</p></section>
-        <section><h3>Virtual reality</h3><p>With a VR headset connected, an <b>Enter VR</b> button appears at the top. In VR, point and pull the trigger (or pinch) to select and press buttons, grab with grip or a fist to move the body, and pull apart with both hands to resize it.</p></section>
+        <section><h3>Virtual reality</h3><p>With a headset connected, <b>Enter VR</b> (virtual anatomy lab) and <b>Enter AR</b> (the body in your real room) appear at the top, and you can switch between them inside the headset. In VR, point and pull the trigger (or pinch) to select and press buttons, grab with grip or a fist to move the body, and pull apart with both hands to resize it.</p></section>
         <section><h3>Keyboard</h3><dl class="shortcuts"><dt><kbd>/</kbd></dt><dd>Search</dd><dt><kbd>0</kbd>–<kbd>6</kbd></dt><dd>Regions</dd><dt><kbd>L</kbd></dt><dd>Look-inside tools</dd><dt><kbd>T</kbd></dt><dd>Labels</dd><dt><kbd>H</kbd> <kbd>F</kbd> <kbd>I</kbd></dt><dd>Highlight, Focus, Isolate</dd><dt><kbd>Z</kbd></dt><dd>Zoom to selection</dd><dt><kbd>E</kbd></dt><dd>Explode</dd><dt><kbd>R</kbd></dt><dd>Reset</dd><dt><kbd>Esc</kbd></dt><dd>Close</dd></dl></section>
       </div>
       <p class="attrib">Anatomy data: BodyParts3D, © DBCLS, CC BY 4.0</p>
@@ -565,7 +568,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 const T=THREE;
 const $=id=>document.getElementById(id);
 const QS=new URLSearchParams(location.search);
-const LITE=QS.has('full')?false:(QS.has('lite')||/OculusBrowser|Quest|Pico|Wolvic|VRBrowser/i.test(navigator.userAgent)||(navigator.deviceMemory&&navigator.deviceMemory<=4));
+const LITE=QS.has('full')?false:(QS.has('lite')||/OculusBrowser|Oculus|Quest|Meta Quest|HorizonOS|Pico|Wolvic|VRBrowser/i.test(navigator.userAgent)||(navigator.deviceMemory&&navigator.deviceMemory<=4));
 
 /* ---------- Anatomy constants ---------- */
 const SYSTEMS=[
@@ -1197,8 +1200,9 @@ function screenOf(local){pv.copy(local);atlasRoot.localToWorld(pv);pv.project(ca
 function partScreenArea(i){let l=1e9,r=-1e9,t=1e9,b=-1e9;const B=parts[i].bounds;for(let k=0;k<8;k++){pv.set(B[(k&1)?1:0][0]+data[i*4],B[(k&2)?1:0][1]+data[i*4+1],B[(k&4)?1:0][2]+data[i*4+2]);atlasRoot.localToWorld(pv);pv.project(camera);const x=(pv.x+1)*el.clientWidth/2,y=(1-pv.y)*el.clientHeight/2;l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);}return {area:(r-l)*(b-t),l,r,t,b};}
 function nearestHit(skipIntegument){
   // raycaster.ray must already be in model-local space
-  let best=Infinity,found=-1;
-  for(let i=0;i<parts.length;i++){if(data[i*4+3]<.5||(skipIntegument&&parts[i].system==='integumentary')||peeledAt(i))continue;const d=rayPart(i);if(d<best){best=d;found=i;}}
+  const cand=[];for(let i=0;i<parts.length;i++){if(data[i*4+3]<.5||(skipIntegument&&parts[i].system==='integumentary')||peeledAt(i))continue;worldBox.copy(bounds[i]).translate(tmp.set(data[i*4],data[i*4+1],data[i*4+2]));if(raycaster.ray.intersectBox(worldBox,hitPoint))cand.push([hitPoint.distanceTo(raycaster.ray.origin),i]);}
+  cand.sort((a,b)=>a[0]-b[0]);let best=Infinity,found=-1;
+  for(const [bd,i] of cand){if(bd>best)break;const d=rayPart(i);if(d<best){best=d;found=i;}}
   return {i:found,d:best};
 }
 const invRoot=new T.Matrix4();
@@ -1336,10 +1340,12 @@ const XR={ctrls:[],labels:true,labelMode:'selected',panelsOn:true,room:null,spri
 let vrPrepared=false;
 async function initXR(){
   if(!navigator.xr)return;
-  const check=async()=>{let mode=null;
-    try{if(await navigator.xr.isSessionSupported('immersive-vr'))mode='immersive-vr';else if(await navigator.xr.isSessionSupported('immersive-ar'))mode='immersive-ar';}catch(e){}
-    xrMode=mode;const b=$('xrBtn');b.hidden=!mode;
-    if(mode){b.querySelector('span').textContent=mode==='immersive-ar'?'Enter MR':'Enter VR';b.onclick=()=>startXR(mode);if(!LITE)setTimeout(prepareVR,1500);}};
+  const check=async()=>{let vr=false,ar=false;
+    try{vr=await navigator.xr.isSessionSupported('immersive-vr');}catch(e){}
+    try{ar=await navigator.xr.isSessionSupported('immersive-ar');}catch(e){}
+    XR.supVR=vr;XR.supAR=ar;xrMode=vr?'immersive-vr':ar?'immersive-ar':null;
+    const bv=$('xrBtn'),ba=$('xrBtnAR');bv.hidden=!vr;ba.hidden=!ar;bv.onclick=()=>startXR('immersive-vr');ba.onclick=()=>startXR('immersive-ar');
+    if(vr||ar){if(!LITE)setTimeout(prepareVR,1500);setTimeout(prewarmVR,1200);}};
   await check();try{navigator.xr.addEventListener('devicechange',check);}catch(e){}
 }
 async function prepareVR(){
@@ -1348,10 +1354,16 @@ async function prepareVR(){
   const wait=()=>new Promise(r=>{const t=()=>(ready&&!loadingKey)?r():setTimeout(t,500);t();});await wait();
   try{const keep=$('loading').hidden;cache.maleVR=await buildDataset('maleVR');if(keep)$('loading').hidden=true;}catch(e){console.warn('VR model unavailable',e);}
 }
-async function startXR(mode){
+async function startXR(mode,fromSwitch){
+  $('xrResume').hidden=true;
   try{const session=await navigator.xr.requestSession(mode,{requiredFeatures:['local-floor'],optionalFeatures:['hand-tracking','bounded-floor']});
-    XR.mode=mode;renderer.xr.setReferenceSpaceType('local-floor');if(renderer.xr.setFoveation)renderer.xr.setFoveation(1);await renderer.xr.setSession(session);}
-  catch(e){console.error(e);alert('Could not start the immersive session on this device.');}
+    XR.mode=mode;renderer.xr.setReferenceSpaceType('local-floor');try{renderer.xr.setFramebufferScaleFactor(LITE?.8:1);}catch(e){}if(renderer.xr.setFoveation)renderer.xr.setFoveation(1);await renderer.xr.setSession(session);}
+  catch(e){console.error(e);if(fromSwitch){$('xrResumeBtn').querySelector('span').textContent=mode==='immersive-ar'?'Continue in AR':'Continue in VR';$('xrResumeBtn').onclick=()=>startXR(mode);$('xrResume').hidden=false;}else alert('Could not start the immersive session on this device.');}
+}
+function switchXR(){
+  // end this session and immediately start the other mode, keeping the body's size, selection and tools
+  const other=XR.mode==='immersive-ar'?'immersive-vr':'immersive-ar';if(other==='immersive-ar'?!XR.supAR:!XR.supVR)return;
+  XR.pendingSwitch=other;XR.keepScale=atlasRoot.scale.x;const se=renderer.xr.getSession();if(se)se.end().catch(()=>{});
 }
 function makeTextCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
 function roundRect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
@@ -1370,14 +1382,15 @@ function drawPanel(p){
   const g=p.g;g.clearRect(0,0,p.w,p.h);roundRect(g,6,6,p.w-12,p.h-12,36);g.fillStyle=C.bg;g.fill();g.strokeStyle=C.line;g.lineWidth=3;g.stroke();
   p.buttons=[];p.build(p,g);
   p.buttons.forEach((b,i)=>{if(b.draw)return b.draw(g,i===p.hover);
-    const on=!!b.on,hov=i===p.hover&&!b.disabled;roundRect(g,b.x,b.y,b.w,b.h,Math.min(b.h/2,26));
+    const on=!!b.on,hov=false;roundRect(g,b.x,b.y,b.w,b.h,Math.min(b.h/2,26));
     g.fillStyle=on?C.hema:hov?C.hemaSoft:'rgba(23,35,43,.05)';g.fill();if(!on){g.strokeStyle=hov?C.hema:C.line;g.lineWidth=2;g.stroke();}
     if(b.swatch){g.fillStyle=b.swatch;g.beginPath();g.arc(b.x+26,b.y+b.h/2,10,0,Math.PI*2);g.fill();}
     g.globalAlpha=b.disabled?.35:1;g.fillStyle=on?'#fff':C.ink;g.font=`600 ${b.fs||28}px ${FONT}`;g.textBaseline='middle';
     const tx=b.swatch?b.x+46:b.x+b.w/2;g.textAlign=b.swatch?'left':'center';g.fillText(b.label,tx,b.y+b.h/2+1,b.w-(b.swatch?56:20));
     if(b.sub){g.font=`500 20px ${FONT}`;g.fillStyle=on?'#e6e2ff':C.muted;g.textAlign='right';g.fillText(b.sub,b.x+b.w-16,b.y+b.h/2+1);}
     g.globalAlpha=1;g.textAlign='left';g.textBaseline='alphabetic';});
-  p.tex.needsUpdate=true;p.dirty=false;
+  if(p===XR.menu||p===XR.info){g.fillStyle='#c3ccd4';roundRect(g,p.w/2-70,16,140,10,5);g.fill();}
+  p.tex.needsUpdate=true;p.dirty=false;if(p.hl&&p.hover>=0){const h=p.hover;p.hover=-2;updHL(p,h);}
 }
 const B=(p,x,y,w,h,label,act,o={})=>p.buttons.push({x,y,w,h,label,act,...o});
 function heading(g,t,x,y){g.font=`600 22px ${FONT}`;g.fillStyle=C.muted;g.fillText(t.toUpperCase(),x,y);}
@@ -1388,8 +1401,10 @@ function xrPanelUpdate(){xrMarkDirty();}
 /* ---------- menu panel ---------- */
 function buildMenu(p,g){
   const s=state,W=p.w;let y=70;
-  g.font=`700 46px ${DFONT}`;g.fillStyle=C.ink;g.fillText('VisAnatomy',40,y+8);g.font=`500 22px ${FONT}`;g.fillStyle=C.muted;g.fillText(XR.mode==='immersive-ar'?'Mixed reality':'Virtual reality',42,y+42);
-  B(p,W-360,y-30,150,58,'Recenter',()=>{XR.needRecenter=true;},{fs:24});B(p,W-196,y-30,156,58,'Exit',()=>{const se=renderer.xr.getSession();se&&se.end();},{fs:24});
+  g.font=`700 46px ${DFONT}`;g.fillStyle=C.ink;g.fillText('VisAnatomy',40,y+8);g.font=`500 22px ${FONT}`;g.fillStyle=C.muted;g.fillText(XR.mode==='immersive-ar'?'Augmented reality (passthrough)':'Virtual reality',42,y+42);
+  B(p,W-520,y-30,150,58,'Recenter',()=>{XR.needRecenter=true;},{fs:24});
+  {const toAR=XR.mode!=='immersive-ar',can=toAR?XR.supAR:XR.supVR;B(p,W-360,y-30,170,58,toAR?'Switch to AR':'Switch to VR',()=>switchXR(),{fs:24,disabled:!can,on:false});}
+  B(p,W-180,y-30,140,58,'Exit',()=>{const se=renderer.xr.getSession();se&&se.end();},{fs:24});
   y=150;rowButtons(p,40,y,W-80,64,[['tools','Tools'],['systems','Systems'],['regions','Regions'],['help','Help']].map(([id,l])=>({label:l,on:XR.tab===id,act:()=>{XR.tab=id;}})));
   y=250;
   if(XR.tab==='tools'){
@@ -1423,7 +1438,7 @@ function buildMenu(p,g){
     B(p,40,y,W-80,66,s.regionContext?'Surroundings shown faintly':'Show surroundings faintly',()=>setState(st=>({regionContext:!st.regionContext})),{on:s.regionContext&&s.region!=='all',disabled:s.region==='all'});
   }else{
     g.font=`500 27px ${FONT}`;g.fillStyle=C.ink2;
-    ['HANDS: touch a button with your index finger to press it, or point and pinch.','HANDS: pinch while pointing at the body to select a structure.','HANDS: make a fist to grab the body and move or turn it. Grab with both fists and pull apart to make it bigger, push together to make it smaller.','HANDS: turn your left palm toward you to open the quick menu.','CONTROLLERS: trigger presses buttons and selects. Grip grabs; grip with both hands and pull apart or together to resize.','CONTROLLERS: right stick turns and resizes, left stick changes peel depth and lens size. The quick menu sits above the left controller.','Labels: by default only the selected structure is labelled. Switch to "Labels: all" to also name what the lens reveals.']
+    ['HANDS: touch a button with your index finger to press it, or point and pinch.','HANDS: pinch while pointing at the body to select a structure.','HANDS: make a fist to grab the body and move or turn it. Grab with both fists and pull apart to make it bigger, push together to make it smaller.','HANDS: turn your left palm toward you to open the quick menu.','CONTROLLERS: trigger presses buttons and selects. Grip grabs; grip with both hands and pull apart or together to resize.','CONTROLLERS: right stick turns and resizes, left stick changes peel depth and lens size. The quick menu sits above the left controller.','PANELS: hold grip (or make a fist) on a panel, or pull the trigger on its top bar, to move it anywhere.','Labels: by default only the selected structure is labelled. Switch to "Labels: all" to also name what the lens reveals.']
       .forEach(t=>{for(const l of wrap(g,t,W-90)){g.fillText(l,44,y+20);y+=38;}y+=14;});
   }
 }
@@ -1466,7 +1481,7 @@ function buildInfo(p,g){
 }
 
 /* ---------- body placement ---------- */
-function scaleBody(f){XR.scaleShown=performance.now();const sc=Math.max(.2,Math.min(2,atlasRoot.scale.x*f));const c=atlasRoot.localToWorld(new T.Vector3(0,.9,0));atlasRoot.scale.setScalar(sc);const c2=atlasRoot.localToWorld(new T.Vector3(0,.9,0));atlasRoot.position.add(c.sub(c2));atlasRoot.position.y=Math.max(atlasRoot.position.y,0);}
+function scaleBody(f){XR.scaleShown=performance.now();const sc=Math.max(.25,Math.min(1.2,atlasRoot.scale.x*f));const c=atlasRoot.localToWorld(new T.Vector3(0,.9,0));atlasRoot.scale.setScalar(sc);const c2=atlasRoot.localToWorld(new T.Vector3(0,.9,0));atlasRoot.position.add(c.sub(c2));atlasRoot.position.y=Math.max(atlasRoot.position.y,0);}
 function bringSelectionCloser(){if(!state.selected.length)return;const box=selectionBox(state.selected),c=box.getCenter(new T.Vector3());
   const head=new T.Vector3().setFromMatrixPosition(renderer.xr.getCamera().matrixWorld);const sc=Math.min(2,Math.max(atlasRoot.scale.x,.35/Math.max(.05,box.getSize(new T.Vector3()).length())));
   atlasRoot.scale.setScalar(sc);atlasRoot.updateMatrixWorld();const w=atlasRoot.localToWorld(c.clone());
@@ -1475,9 +1490,30 @@ function bringSelectionCloser(){if(!state.selected.length)return;const box=selec
 function recenter(){
   const cam=renderer.xr.getCamera(),head=new T.Vector3().setFromMatrixPosition(cam.matrixWorld);if(head.lengthSq()===0&&!XR.recenterTries--)return false;
   const fwd=new T.Vector3(0,0,-1).applyQuaternion(cam.quaternion);fwd.y=0;if(fwd.lengthSq()<1e-4)fwd.set(0,0,-1);fwd.normalize();
-  atlasRoot.scale.setScalar(.5);atlasRoot.position.copy(head).addScaledVector(fwd,1.05);atlasRoot.position.y=Math.max(.35,head.y-.95);
-  atlasRoot.rotation.set(0,Math.atan2(-fwd.x,-fwd.z),0);return true;
+  const sc=XR.scaleSet?atlasRoot.scale.x:.5;XR.scaleSet=true;atlasRoot.scale.setScalar(sc);
+  atlasRoot.position.copy(head).addScaledVector(fwd,1.0+sc*.3);atlasRoot.position.y=Math.max(0,head.y-1.75*sc-.1);
+  atlasRoot.rotation.set(0,Math.atan2(-fwd.x,-fwd.z),0);placePanels(head,fwd);return true;
 }
+function facePanel(m,head){m.rotation.set(-.1,Math.atan2(head.x-m.position.x,head.z-m.position.z),0,'YXZ');}
+function placePanels(head,fwd){
+  XR.ui.position.set(0,0,0);XR.ui.rotation.set(0,0,0);const right=new T.Vector3(-fwd.z,0,fwd.x),y=Math.max(.95,head.y-.32);
+  const put=(m,side)=>{m.position.copy(head).addScaledVector(fwd,.7).addScaledVector(right,side*.62);m.position.y=y;facePanel(m,head);};
+  put(XR.menu.mesh,-1);put(XR.info.mesh,1);
+}
+function rayPoint(c,d){const o=new T.Vector3().setFromMatrixPosition(c.matrixWorld),dir=new T.Vector3(0,0,-1).transformDirection(c.matrixWorld);return o.addScaledVector(dir,d);}
+function panelNear(pt){for(const p of [XR.menu,XR.info]){if(!XR.ui.visible)break;const L=p.mesh.worldToLocal(pt.clone()),prm=p.mesh.geometry.parameters;if(Math.abs(L.x)<prm.width/2+.04&&Math.abs(L.y)<prm.height/2+.04&&Math.abs(L.z)<.12)return p;}return null;}
+function startPanelDrag(inp){
+  let pnl=null,dist=0,anchor=null;const isH=inputIsHand(inp);
+  if(isH){anchor=grabPoint(inp,new T.Vector3());if(anchor)pnl=panelNear(anchor);}
+  else{const h=panelHit(inp.ctrl);if(h&&h.p!==XR.wrist){pnl=h.p;dist=h.dist;anchor=h.point.clone();}}
+  if(!pnl)return false;inp.panelDrag={p:pnl,dist,hand:isH,off:pnl.mesh.position.clone().sub(anchor)};pulse(inp.ctrl,.3);return true;
+}
+function updatePanelDrags(head){for(const inp of INPUT){const d=inp.panelDrag;if(!d)continue;const a=d.hand?grabPoint(inp,new T.Vector3()):rayPoint(inp.ctrl,d.dist);if(!a)continue;
+  d.p.mesh.position.lerp(a.add(d.off),.5);d.p.mesh.position.y=Math.max(.5,d.p.mesh.position.y);facePanel(d.p.mesh,head);}}
+function updHL(p,bi){if(p.hover===bi)return;p.hover=bi;
+  if(!p.hl){p.hl=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:0x4636b8,transparent:true,opacity:.18,depthWrite:false}));p.hl.renderOrder=41;p.mesh.add(p.hl);}
+  const b=p.buttons[bi];if(!b){p.hl.visible=false;return;}const prm=p.mesh.geometry.parameters;p.hl.visible=true;
+  p.hl.scale.set(b.w/p.w*prm.width,b.h/p.h*prm.height,1);p.hl.position.set(((b.x+b.w/2)/p.w-.5)*prm.width,(.5-(b.y+b.h/2)/p.h)*prm.height,.002);}
 function placeUI(){
   const ui=XR.ui;ui.position.copy(atlasRoot.position);ui.rotation.set(0,atlasRoot.rotation.y,0);
   const half=.32*atlasRoot.scale.x/.5+.12,y=.62*atlasRoot.scale.x/.5*.5+.5;
@@ -1600,13 +1636,16 @@ function grabChanged(){
     atlasRoot.updateMatrixWorld();XR.grab={mode:2,a:act[0],b:act[1],d0:Math.max(.05,p0.distanceTo(p1)),ang0:Math.atan2(v.x,v.z),s0:atlasRoot.scale.x,rot0:atlasRoot.rotation.y,local:atlasRoot.worldToLocal(mid.clone())};}
   else XR.grab=null;
 }
-function setGrab(inp,on){if(inp.grabbing===on)return;inp.grabbing=on;grabChanged();if(on)pulse(inp.ctrl,.25);}
+function setGrab(inp,on){
+  if(on){if(inp.grabbing||inp.panelDrag)return;if(startPanelDrag(inp))return;inp.grabbing=true;grabChanged();pulse(inp.ctrl,.25);}
+  else{if(inp.panelDrag&&!inp.panelDrag.viaSelect){inp.panelDrag=null;XR.grabEnd=performance.now();return;}if(!inp.grabbing)return;inp.grabbing=false;grabChanged();XR.grabEnd=performance.now();}
+}
 function updateGrab(){
   const g=XR.grab;if(!g)return;
-  if(g.mode===1){const p=grabPoint(g.inp,new T.Vector3());if(!p)return;const dy=grabYaw(g.inp)-g.yaw0;const off=g.pos0.clone().sub(g.p0).applyAxisAngle(_up,dy);atlasRoot.position.copy(p).add(off);atlasRoot.rotation.y=g.rot0+dy;}
+  if(g.mode===1){const p=grabPoint(g.inp,new T.Vector3());if(!p)return;const isH=inputIsHand(g.inp);const dy=isH?0:grabYaw(g.inp)-g.yaw0;const off=g.pos0.clone().sub(g.p0).applyAxisAngle(_up,dy);const t=p.add(off);t.y=Math.max(0,t.y);if(isH)atlasRoot.position.lerp(t,.45);else atlasRoot.position.copy(t);atlasRoot.rotation.y=g.rot0+dy;}
   else{const p0=grabPoint(g.a,new T.Vector3()),p1=grabPoint(g.b,new T.Vector3());if(!p0||!p1)return;const mid=p0.clone().add(p1).multiplyScalar(.5),v=p1.clone().sub(p0);
-    const s=Math.max(.15,Math.min(2.5,g.s0*p0.distanceTo(p1)/g.d0));atlasRoot.scale.setScalar(s);atlasRoot.rotation.y=g.rot0+(Math.atan2(v.x,v.z)-g.ang0);atlasRoot.updateMatrixWorld();
-    const w=atlasRoot.localToWorld(g.local.clone());atlasRoot.position.add(mid.sub(w));XR.scaleShown=performance.now();}
+    const s=Math.max(.25,Math.min(1.2,g.s0*p0.distanceTo(p1)/g.d0));atlasRoot.scale.setScalar(inputIsHand(g.a)?T.MathUtils.lerp(atlasRoot.scale.x,s,.45):s);atlasRoot.rotation.y=g.rot0+(Math.atan2(v.x,v.z)-g.ang0);atlasRoot.updateMatrixWorld();
+    const w=atlasRoot.localToWorld(g.local.clone());atlasRoot.position.add(mid.sub(w));atlasRoot.position.y=Math.max(0,atlasRoot.position.y);XR.scaleShown=performance.now();}
 }
 
 function setupControllers(){
@@ -1618,7 +1657,8 @@ function setupControllers(){
     const dot=new T.Mesh(new T.RingGeometry(.005,.009,24),new T.MeshBasicMaterial({color:0x4636b8,depthTest:false}));dot.renderOrder=46;dot.visible=false;scene.add(dot);c.userData.dot=dot;
     c.addEventListener('connected',e=>{c.userData.src=e.data;line.visible=e.data.targetRayMode!=='gaze';});
     c.addEventListener('disconnected',()=>{c.userData.src=null;setGrab(inp,false);});
-    c.addEventListener('selectstart',()=>{if(inputIsHand(inp)&&inp.hand.userData.fist)return;onSelect(c);});
+    c.addEventListener('selectstart',()=>{if((inputIsHand(inp)&&inp.hand.userData.fist)||inp.grabbing||inp.panelDrag||INPUT.some(i=>i.grabbing)||performance.now()-(XR.grabEnd||0)<400)return;onSelect(c);});
+    c.addEventListener('selectend',()=>{if(inp.panelDrag&&inp.panelDrag.viaSelect){inp.panelDrag=null;XR.grabEnd=performance.now();}});
     c.addEventListener('squeezestart',()=>{if(!inputIsHand(inp))setGrab(inp,true);});
     c.addEventListener('squeezeend',()=>{if(!inputIsHand(inp))setGrab(inp,false);});
     scene.add(c);XR.ctrls.push(c);
@@ -1629,7 +1669,7 @@ function setupControllers(){
   XR.lensMesh=new T.Mesh(new T.SphereGeometry(1,32,16),new T.MeshBasicMaterial({color:0x9c92ff,wireframe:true,transparent:true,opacity:.22,depthTest:false}));XR.lensMesh.visible=false;XR.lensMesh.renderOrder=29;scene.add(XR.lensMesh);
   XR.ui=new T.Group();scene.add(XR.ui);
   XR.menu=makePanel(1024,1340,.6,buildMenu);XR.info=makePanel(1024,1300,.52,buildInfo);XR.ui.add(XR.menu.mesh,XR.info.mesh);
-  XR.wrist=makePanel(640,460,.17,buildWrist);XR.wrist.mesh.visible=false;scene.add(XR.wrist.mesh);
+  XR.wrist=makePanel(640,520,.17,buildWrist);XR.wrist.mesh.visible=false;scene.add(XR.wrist.mesh);
   XR.scaleTag=makePanel(320,96,.12,(p,g)=>{g.font=`700 52px ${DFONT}`;g.fillStyle=C.ink;g.textAlign='center';g.fillText(Math.round(atlasRoot.scale.x*200)+'%',160,66);g.textAlign='left';});XR.scaleTag.mesh.visible=false;scene.add(XR.scaleTag.mesh);
 }
 function panelsFor(){return [XR.menu,XR.info,XR.wrist].filter(p=>p&&p.mesh.visible&&(p.mesh.parent===scene||XR.ui.visible));}
@@ -1637,13 +1677,13 @@ function panelHit(c){
   const o=new T.Vector3().setFromMatrixPosition(c.matrixWorld),d=new T.Vector3(0,0,-1).transformDirection(c.matrixWorld);
   XR.uiRay.ray.set(o,d);const hits=XR.uiRay.intersectObjects(panelsFor().map(p=>p.mesh),false);
   if(!hits.length)return null;const h=hits[0],p=h.object.userData.panel,x=h.uv.x*p.w,y=(1-h.uv.y)*p.h;
-  const bi=p.buttons.findIndex(b=>!b.disabled&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);return {p,bi,point:h.point,dist:h.distance};
+  const bi=p.buttons.findIndex(b=>!b.disabled&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);return {p,bi,point:h.point,dist:h.distance,y};
 }
 function pressButton(p,bi,c){const b=p.buttons[bi];if(!b||b.disabled)return;b.act&&b.act();xrMarkDirty();p.flash=performance.now();pulse(c,.5);}
 function onSelect(c){
-  XR.pointerCtrl=c;
+  XR.pointerCtrl=c;const inp=c.userData.inp;
   const h=panelHit(c);
-  if(h){if(h.bi>=0)pressButton(h.p,h.bi,c);return;}
+  if(h){if(h.bi>=0)pressButton(h.p,h.bi,c);else if(h.y<130&&h.p!==XR.wrist){inp.panelDrag={p:h.p,dist:h.dist,hand:false,viaSelect:true,off:h.p.mesh.position.clone().sub(h.point)};pulse(c,.3);}return;}
   if(c.userData.nearPanel)return;
   xrPick(c);
 }
@@ -1651,11 +1691,13 @@ function pulse(c,s=.4){try{const a=c&&c.userData.src&&c.userData.src.gamepad&&c.
 // direct touch: poke panel buttons with the index fingertip
 function pokePanels(inp){
   const h=inp.hand;const tip=jointPos(h,'index-finger-tip',new T.Vector3());if(!tip)return false;let near=false;
-  for(const p of panelsFor()){const L=p.mesh.worldToLocal(tip.clone());const prm=p.mesh.geometry.parameters;
+  if(inp.grabbing||inp.panelDrag||h.userData.fist)return false;const hand=h.userData.src&&h.userData.src.handedness;
+  for(const p of panelsFor()){if(p===XR.wrist&&hand==='left')continue;const L=p.mesh.worldToLocal(tip.clone());const prm=p.mesh.geometry.parameters;
     if(Math.abs(L.x)>prm.width/2+.02||Math.abs(L.y)>prm.height/2+.02||L.z>.12||L.z<-.05)continue;near=true;
     const x=(L.x/prm.width+.5)*p.w,y=(.5-L.y/prm.height)*p.h;const bi=L.z<.04?p.buttons.findIndex(b=>!b.disabled&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h):-1;
-    if(p.hover!==bi){p.hover=bi;p.dirty=true;}
-    if(L.z<.008&&!inp.pressing&&bi>=0){inp.pressing=true;pressButton(p,bi,inp.ctrl);}
+    updHL(p,bi);
+    if(L.z>.02)inp.armed=true;
+    if(L.z<.008&&inp.armed&&!inp.pressing&&bi>=0){inp.pressing=true;inp.armed=false;pressButton(p,bi,inp.ctrl);}
     if(L.z>.022)inp.pressing=false;}
   return near;
 }
@@ -1669,8 +1711,9 @@ function buildWrist(p,g){
     {label:'Clear',act:()=>{chosen=null;details=false;setState({selected:[],isolate:false,context:false});}},
     {label:lm,on:XR.labelMode!=='off',act:cycleLabels,fs:24},
     {label:XR.panelsOn?'Hide panels':'Show panels',on:!XR.panelsOn,act:()=>{XR.panelsOn=!XR.panelsOn;},fs:24},
-    {label:'Recenter',act:()=>{XR.needRecenter=true;}}];
-  items.forEach((it,i)=>{const col=i%3,row=Math.floor(i/3);B(p,24+col*200,90+row*170,190,150,it.label,it.act,{on:it.on,fs:it.fs||30});});
+    {label:'Recenter',act:()=>{XR.needRecenter=true;}},
+    {label:XR.mode==='immersive-ar'?'Switch to VR':'Switch to AR',act:()=>switchXR(),fs:26,wide:true}];
+  items.forEach((it,i)=>{if(it.wide){B(p,24,430,590,64,it.label,it.act,{fs:it.fs,disabled:XR.mode==='immersive-ar'?!XR.supVR:!XR.supAR});return;}const col=i%3,row=Math.floor(i/3);B(p,24+col*200,90+row*170,190,150,it.label,it.act,{on:it.on,fs:it.fs||30});});
 }
 function cycleLabels(){XR.labelMode={off:'selected',selected:'all',all:'off'}[XR.labelMode];XR.occStamp=0;xrMarkDirty();}
 function placeWrist(head){
@@ -1681,6 +1724,7 @@ function placeWrist(head){
     else if(left.ctrl.userData.src){left.grip.updateMatrixWorld();const gp=new T.Vector3().setFromMatrixPosition(left.grip.matrixWorld);const up=new T.Vector3(0,1,0).applyQuaternion(left.grip.getWorldQuaternion(new T.Quaternion()));
       w.mesh.position.copy(gp).addScaledVector(up,.1);w.mesh.lookAt(head);show=gp.distanceTo(head)<.9;}
   }
+  const now=performance.now();if(show&&!INPUT.some(i=>i.grabbing||i.panelDrag)){XR.wristT=XR.wristT||now;show=now-XR.wristT>350;}else{XR.wristT=0;show=false;}
   if(w.mesh.visible!==show){w.mesh.visible=show;if(show)w.dirty=true;}
 }
 
@@ -1691,12 +1735,12 @@ renderer.xr.addEventListener('sessionstart',()=>{
   xrSaved={bg:scene.background};camera.clearViewOffset();camAnim=null;
   const vr=XR.mode!=='immersive-ar';XR.platCol=platMat.color.getHex();
   if(vr){if(!XR.room)XR.room=buildHospital();scene.add(XR.room);XR.roomPlaced=false;ground.visible=false;platMat.color.set(0x5d6a73);scene.background=new T.Color(0xe3eeeb);}
-  XR.ui.visible=true;XR.panelsOn=true;atlasRoot.scale.setScalar(.5);atlasRoot.position.set(0,.7,-1.05);atlasRoot.rotation.set(0,0,0);XR.needRecenter=true;XR.recenterTries=60;
+  XR.ui.visible=true;XR.panelsOn=true;XR.scaleSet=!!XR.keepScale;atlasRoot.scale.setScalar(XR.keepScale||.5);XR.keepScale=0;atlasRoot.position.set(0,.7,-1.05);atlasRoot.rotation.set(0,0,0);XR.needRecenter=true;XR.recenterTries=60;
   details=false;setState(s=>({explode:0}));hover.hidden=true;lensRing.hidden=true;labelLayer.style.display='none';focusLabel.hidden=true;
   XR.lastT=performance.now();xrMarkDirty();xrFrame=xrTick;
 });
 renderer.xr.addEventListener('sessionend',()=>{
-  xrFrame=null;if(current&&current.key==='maleVR'&&cache.male){activate(cache.male);buildSystemList();render();}atlasRoot.scale.setScalar(1);atlasRoot.position.set(0,0,0);atlasRoot.rotation.set(0,0,0);
+  xrFrame=null;if(XR.pendingSwitch){const m=XR.pendingSwitch;XR.pendingSwitch=null;setTimeout(()=>startXR(m,true),60);}if(current&&current.key==='maleVR'&&cache.male){activate(cache.male);buildSystemList();render();}atlasRoot.scale.setScalar(1);atlasRoot.position.set(0,0,0);atlasRoot.rotation.set(0,0,0);
   if(XR.room)scene.remove(XR.room);scene.background=xrSaved?xrSaved.bg:null;if(XR.platCol!==undefined)platMat.color.setHex(XR.platCol);
   LENS_U.uLensMode.value=0;INPUT.forEach(i=>{i.grabbing=false;});XR.grab=null;if(XR.lensMesh)XR.lensMesh.visible=false;XR.sprites.forEach(s=>{scene.remove(s.sp);scene.remove(s.line);});XR.sprites.clear();
   if(XR.ui)XR.ui.visible=false;if(XR.wrist)XR.wrist.mesh.visible=false;XR.ctrls.forEach(c=>c.userData.dot.visible=false);
@@ -1733,7 +1777,7 @@ function xrTick(){
   LENS_U.uPeel.value=state.lensLock&&state.selected.length?autoPeel():state.peel;
   if(current){const gv=ghostActive||(on&&LENS_U.uGhostPeel.value===1&&state.technique!=='peel'&&state.technique!=='cutaway');current.ghosts.forEach(g=>g.visible=gv);}
   // panels, wrist menu, scale readout
-  XR.ui.visible=XR.panelsOn;placeUI();placeWrist(head);
+  XR.ui.visible=XR.panelsOn;updatePanelDrags(head);placeWrist(head);
   if(now-(XR.scaleShown||0)<900){const t=XR.scaleTag;t.mesh.visible=true;t.mesh.position.copy(atlasRoot.localToWorld(new T.Vector3(0,1.85,0)));t.mesh.lookAt(head);if(now-(t.t||0)>120){t.t=now;drawPanel(t);}}else XR.scaleTag.mesh.visible=false;
   const hovered=new Set();
   for(const c of XR.ctrls){const inp=c.userData.inp,isHand=inputIsHand(inp);
@@ -1741,9 +1785,9 @@ function xrTick(){
     const h=!near&&c.userData.line.visible&&c.userData.src?panelHit(c):null;
     c.userData.line.visible=!!c.userData.src&&c.userData.src.targetRayMode!=='gaze'&&!near&&!(isHand&&inp.hand.userData.fist);
     c.userData.line.scale.z=h?h.dist:(isHand?.45:1.4);c.userData.line.material.opacity=isHand?.45:.7;c.userData.dot.visible=!!h;
-    if(h){c.userData.dot.position.copy(h.point);c.userData.dot.quaternion.copy(h.p.mesh.getWorldQuaternion(new T.Quaternion()));c.userData.dot.translateZ(.002);if(h.p.hover!==h.bi){h.p.hover=h.bi;h.p.dirty=true;}hovered.add(h.p);}
+    if(h){c.userData.dot.position.copy(h.point);c.userData.dot.quaternion.copy(h.p.mesh.getWorldQuaternion(new T.Quaternion()));c.userData.dot.translateZ(.002);updHL(h.p,h.bi);hovered.add(h.p);}
     if(near)panelsFor().forEach(p=>{if(p.hover>=0)hovered.add(p);});}
-  [XR.menu,XR.info,XR.wrist].forEach(p=>{if(!hovered.has(p)&&p.hover!==-1){p.hover=-1;p.dirty=true;}});
+  [XR.menu,XR.info,XR.wrist].forEach(p=>{if(!hovered.has(p))updHL(p,-1);});
   if(typeof ST!=='undefined'&&ST.task&&now-(XR.taskT||0)>500){XR.taskT=now;XR.info.dirty=true;}
   // redraw at most one panel per frame to keep frame time steady
   if(XR.wrist.dirty&&XR.wrist.mesh.visible)drawPanel(XR.wrist);else if(XR.menu.dirty)drawPanel(XR.menu);else if(XR.info.dirty)drawPanel(XR.info);
@@ -1755,8 +1799,9 @@ function xrPick(ctrl){
   const o=new T.Vector3().setFromMatrixPosition(ctrl.matrixWorld),d=new T.Vector3(0,0,-1).transformDirection(ctrl.matrixWorld);
   invRoot.copy(atlasRoot.matrixWorld).invert();raycaster.ray.set(o.applyMatrix4(invRoot),d.transformDirection(invRoot));lensSkip=LENS_U.uLensMode.value===3||LENS_U.uLensMode.value===4;
   const lv=LENS_U.uLens.value,sphere=LENS_U.uLensMode.value===2;const hasSolid=parts.some((p,i)=>p.system!=='integumentary'&&data[i*4+3]>.5);
-  let best=Infinity,found=-1;
-  for(let i=0;i<parts.length;i++){if(data[i*4+3]<.5||(hasSolid&&parts[i].system==='integumentary')||peeledAt(i))continue;const dd=rayPart(i);if(dd>=best)continue;
+  const cand=[];for(let i=0;i<parts.length;i++){if(data[i*4+3]<.5||(hasSolid&&parts[i].system==='integumentary')||peeledAt(i))continue;worldBox.copy(bounds[i]).translate(tmp.set(data[i*4],data[i*4+1],data[i*4+2]));if(raycaster.ray.intersectBox(worldBox,hitPoint))cand.push([hitPoint.distanceTo(raycaster.ray.origin),i]);}
+  cand.sort((a,b)=>a[0]-b[0]);let best=Infinity,found=-1;
+  for(const [bd,i] of cand){if(bd>best)break;const dd=rayPart(i);if(dd>=best)continue;
     if(sphere&&layerOf(parts[i].system)<LENS_U.uPeel.value&&selectedData[i*4+3]<128){const hp=raycaster.ray.at(dd,new T.Vector3());if(hp.distanceTo(tmp.set(lv.x,lv.y,lv.z))<lv.w)continue;}
     best=dd;found=i;}
   lensSkip=false;
@@ -1795,7 +1840,7 @@ function xrLabels(){
   const now=performance.now(),head=new T.Vector3().setFromMatrixPosition(renderer.xr.getCamera().matrixWorld);
   if(XR.labelMode==='off'||amount>.45||(typeof ST!=='undefined'&&ST.task)){XR.sprites.forEach(s=>{s.sp.visible=false;s.line.visible=false;});return;}
   if(now-XR.occStamp>600){XR.occStamp=now;const next=xrCandidates();const prev=new Map(XR.cands.map(c=>[c.key,c]));XR.cands=next.map(c=>prev.get(c.key)?Object.assign(prev.get(c.key),{name:c.name}):c);XR.occIdx=0;}
-  if(XR.cands.length){const c=XR.cands[XR.occIdx%XR.cands.length];xrOcclusion(c,head);XR.occIdx++;}
+  XR.fr=(XR.fr||0)+1;if(XR.cands.length&&XR.fr%4===0){const c=XR.cands[XR.occIdx%XR.cands.length];xrOcclusion(c,head);XR.occIdx++;}
   const keep=new Set();
   const C0=atlasRoot.localToWorld(new T.Vector3(0,.9,0)),toHead=head.clone().sub(C0);toHead.y=0;toHead.normalize();const right=new T.Vector3(0,1,0).cross(toHead).normalize().negate();
   const halfW=.36*atlasRoot.scale.x+.05;const sides={l:[],r:[]};
@@ -1809,6 +1854,32 @@ function xrLabels(){
   for(const side of ['l','r']){const list=sides[side].sort((a,b)=>b.W.y-a.W.y);const ys=list.map(s=>s.W.y);for(let k=1;k<ys.length;k++)ys[k]=Math.min(ys[k],ys[k-1]-.045);
     list.forEach((s,k)=>{const sg=side==='l'?-1:1;const pos=C0.clone().addScaledVector(right,sg*halfW);pos.y=ys[k];const sw=.2;s.sp.scale.set(sw,sw*96/512,1);s.sp.center.set(side==='l'?s.sp.userData.w:0,.5);s.sp.position.copy(pos);
       const pa=s.line.geometry.attributes.position;pa.setXYZ(0,s.W.x,s.W.y,s.W.z);pa.setXYZ(1,pos.x,pos.y,pos.z);pa.needsUpdate=true;s.line.computeLineDistances();});}
+}
+/* Pre-build the VR scene and compile its shaders a little at a time, before Enter VR is pressed,
+   so the headset does not freeze on the first VR frame. */
+async function prewarmVR(){
+  if(XR.prewarm)return XR.prewarm;
+  XR.prewarm=(async()=>{
+    const wait=ms=>new Promise(r=>setTimeout(r,ms));
+    while(!ready||loadingKey)await wait(400);
+    await wait(800);
+    if(!XR.ctrls.length){setupControllers();await wait(60);}
+    if(!XR.room){XR.room=buildHospital();await wait(60);}
+    for(const pnl of [XR.menu,XR.info,XR.wrist]){drawPanel(pnl);await wait(60);}
+    const reps=new Map(),sig=m=>m.type+(m.map?'M':'')+(m.transparent?'T':'')+(m.vertexColors?'V':'')+m.side+(m.depthTest?'':'D')+(m.wireframe?'W':'');
+    const collect=o=>o&&o.traverse(x=>{const m=x.material;if(!m||Array.isArray(m))return;const k=sig(m);if(!reps.has(k))reps.set(k,x);});
+    [XR.room,XR.ui,XR.wrist&&XR.wrist.mesh,XR.lensMesh,XR.scaleTag&&XR.scaleTag.mesh,...XR.ctrls,...INPUT.map(i=>i.grip)].forEach(collect);
+    if(current)current.ghosts.forEach(collect);
+    const spr=new T.Sprite(new T.SpriteMaterial({map:XR.menu.tex,depthTest:false,transparent:true}));reps.set('sprite',spr);
+    const dl=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3(0,1,0)]),new T.LineDashedMaterial({color:0x33434d,dashSize:.01,gapSize:.01,depthTest:false,transparent:true}));reps.set('dash',dl);
+    const hm=new T.Mesh(jointG,handMat);reps.set('hand',hm);
+    for(const o of reps.values()){
+      let t;if(o.isSprite)t=new T.Sprite(o.material);else if(o.isLine)t=new (o.isLineSegments?T.LineSegments:T.Line)(o.geometry,o.material);else if(o.isPoints)t=new T.Points(o.geometry,o.material);else t=new T.Mesh(o.geometry,o.material);
+      t.frustumCulled=false;scene.add(t);try{renderer.compile(scene,camera);}catch(e){}scene.remove(t);await wait(50);
+    }
+    XR.ready=true;
+  })();
+  return XR.prewarm;
 }
 initXR();
 
