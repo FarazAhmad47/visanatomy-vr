@@ -219,6 +219,7 @@ kbd{font:500 11px var(--ui);color:var(--muted);border:1px solid var(--line-2);bo
 .guide section{padding:12px 0;border-top:1px solid var(--line)}
 .guide h3{margin:0 0 4px!important}
 .guide p{margin:0!important}
+.guide .shortcuts{grid-template-columns:minmax(120px,auto) 1fr;gap:6px 12px}.guide .shortcuts dt{text-align:left;font-weight:600;color:var(--ink);font-size:12.5px}
 .about .attrib{font-size:11px;color:var(--faint);margin:22px 0 0}
 .about a{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:500;color:var(--hema);text-decoration:none;margin:6px 0}
 .about a:hover{text-decoration:underline}
@@ -541,7 +542,9 @@ button.chip-sm:hover{border-color:var(--hema);color:var(--ink)}
         <section><h3>Show and hide</h3><p>Pick a <b>region</b> in the top bar, or turn body <b>systems</b> on and off in the panel on the left. <b>Context</b> keeps the rest of the body faintly visible.</p></section>
         <section><h3>Look inside</h3><p>Open the magnifier on the right. Choose <b>Lens</b>, <b>X-ray</b>, <b>Cutaway</b> or <b>Peel</b>, then pick how deep to go: skin, muscle, bone or vessels. The lens follows your pointer and can be locked to a selection.</p></section>
         <section><h3>Labels and explode</h3><p>The tag button turns labels on and off; a dashed label means the structure is hidden behind something. Use the <b>Explode</b> slider to pull the body apart.</p></section>
-        <section><h3>Virtual reality</h3><p>With a headset connected, <b>Enter VR</b> (virtual anatomy lab) and <b>Enter AR</b> (the body in your real room) appear at the top, and you can switch between them inside the headset. In VR, point and pull the trigger (or pinch) to select and press buttons, grab with grip or a fist to move the body, and pull apart with both hands to resize it.</p></section>
+        <section><h3>VR and AR</h3><p>With a headset connected, <b>Enter VR</b> (virtual anatomy lab) and <b>Enter AR</b> (the body in your real room) appear at the top. Inside the headset, switch with <b>Switch to AR / VR</b> in the menu or quick menu.</p></section>
+        <section><h3>Headset: controllers</h3><dl class="shortcuts"><dt>Trigger</dt><dd>Select a structure or press a button</dd><dt>Trigger on top bar</dt><dd>Hold to move a panel</dd><dt>Grip on body</dt><dd>Move and turn the body</dd><dt>Both grips</dt><dd>Pull apart / push together to resize</dd><dt>Grip on panel</dt><dd>Move the panel</dd><dt>Right stick</dt><dd>Turn (left/right), resize (up/down)</dd><dt>Left stick</dt><dd>Layer depth (up/down), lens size or cut depth (left/right)</dd><dt>B / Y</dt><dd>Clear selection</dd><dt>A / X</dt><dd>Confirm a study answer</dd><dt>Left controller to face</dt><dd>Quick menu</dd></dl></section>
+        <section><h3>Headset: hands</h3><dl class="shortcuts"><dt>Pinch + release</dt><dd>Select a structure or press a button</dd><dt>Fingertip touch</dt><dd>Press a button directly</dd><dt>Pinch + hold top bar</dt><dd>Move a panel</dd><dt>Fist on body</dt><dd>Move the body</dd><dt>Two fists on body</dt><dd>Resize and turn</dd><dt>Fist on panel</dt><dd>Move the panel</dd><dt>Left palm to face</dt><dd>Quick menu</dd></dl><p style="margin-top:8px!important"><b>Lock body</b> (Tools tab) keeps the body still. <b>Recenter</b> brings the body and panels back in front of you.</p></section>
         <section><h3>Keyboard</h3><dl class="shortcuts"><dt><kbd>/</kbd></dt><dd>Search</dd><dt><kbd>0</kbd>–<kbd>6</kbd></dt><dd>Regions</dd><dt><kbd>L</kbd></dt><dd>Look-inside tools</dd><dt><kbd>T</kbd></dt><dd>Labels</dd><dt><kbd>H</kbd> <kbd>F</kbd> <kbd>I</kbd></dt><dd>Highlight, Focus, Isolate</dd><dt><kbd>Z</kbd></dt><dd>Zoom to selection</dd><dt><kbd>E</kbd></dt><dd>Explode</dd><dt><kbd>R</kbd></dt><dd>Reset</dd><dt><kbd>Esc</kbd></dt><dd>Close</dd></dl></section>
       </div>
       <p class="attrib">Anatomy data: BodyParts3D, © DBCLS, CC BY 4.0</p>
@@ -1421,8 +1424,8 @@ function buildMenu(p,g){
     heading(g,'Explode',40,y);y+=16;
     rowButtons(p,40,y,W-80,64,[[0,'Assembled'],[45,'By system'],[100,'Every piece']].map(([v,l])=>({label:l,on:Math.round(s.explode*100)===v,act:()=>setState({explode:v/100,lens:v?false:s.lens})})));y+=100;
     heading(g,'Body',40,y);y+=16;
-    rowButtons(p,40,y,W-80,64,[{label:'⟲ Turn',act:()=>{atlasRoot.rotation.y+=Math.PI/4;}},{label:'Turn ⟳',act:()=>{atlasRoot.rotation.y-=Math.PI/4;}},{label:'Smaller',act:()=>scaleBody(1/1.25)},{label:'Larger',act:()=>scaleBody(1.25)}]);y+=84;
-    rowButtons(p,40,y,W-80,64,[{label:{off:'Labels off',selected:'Labels: selected',all:'Labels: all'}[XR.labelMode],on:XR.labelMode!=='off',act:cycleLabels},{label:'Reset all',act:()=>{chosen=null;details=false;setState(st=>({...initial(),reset:st.reset+1}));XR.needRecenter=true;}}]);
+    rowButtons(p,40,y,W-80,64,[{label:'⟲ Turn',disabled:XR.locked,act:()=>{atlasRoot.rotation.y+=Math.PI/4;}},{label:'Turn ⟳',disabled:XR.locked,act:()=>{atlasRoot.rotation.y-=Math.PI/4;}},{label:'Smaller',disabled:XR.locked,act:()=>scaleBody(1/1.25)},{label:'Larger',disabled:XR.locked,act:()=>scaleBody(1.25)}]);y+=84;
+    rowButtons(p,40,y,W-80,64,[{label:{off:'Labels off',selected:'Labels: selected',all:'Labels: all'}[XR.labelMode],on:XR.labelMode!=='off',act:cycleLabels},{label:XR.locked?'Body locked':'Lock body',on:!!XR.locked,act:()=>{XR.locked=!XR.locked;INPUT.forEach(i=>{if(i.grabbing)releaseInput(i);});xrMarkDirty();}},{label:'Reset all',act:()=>{chosen=null;details=false;setState(st=>({...initial(),reset:st.reset+1}));XR.needRecenter=true;}}]);
   }else if(XR.tab==='systems'){
     heading(g,'Presets',40,y);y+=16;
     const c=counts();
@@ -1438,7 +1441,13 @@ function buildMenu(p,g){
     B(p,40,y,W-80,66,s.regionContext?'Surroundings shown faintly':'Show surroundings faintly',()=>setState(st=>({regionContext:!st.regionContext})),{on:s.regionContext&&s.region!=='all',disabled:s.region==='all'});
   }else{
     g.font=`500 27px ${FONT}`;g.fillStyle=C.ink2;
-    ['HANDS: touch a button with your index finger to press it, or point and pinch.','HANDS: pinch while pointing at the body to select a structure.','HANDS: make a fist to grab the body and move or turn it. Grab with both fists and pull apart to make it bigger, push together to make it smaller.','HANDS: turn your left palm toward you to open the quick menu.','CONTROLLERS: trigger presses buttons and selects. Grip grabs; grip with both hands and pull apart or together to resize.','CONTROLLERS: right stick turns and resizes, left stick changes peel depth and lens size. The quick menu sits above the left controller.','PANELS: hold grip (or make a fist) on a panel, or pull the trigger on its top bar, to move it anywhere.','Labels: by default only the selected structure is labelled. Switch to "Labels: all" to also name what the lens reveals.']
+    const HELP=[['CONTROLLERS',['Trigger: select a structure or press a button.','Trigger held on a panel\'s top bar: move the panel.','Grip on the body: move and turn it. Both grips: pull apart / push together to resize.','Grip on a panel: move the panel.','Right stick: turn the body (left/right), resize (up/down).','Left stick: layer depth (up/down), lens size or cut depth (left/right).','B / Y: clear selection.  A / X: confirm a study answer.','Quick menu: raise the left controller near your face.']],
+      ['HANDS',['Pinch and release: select a structure or press a button.','Touch a button with your index fingertip to press it.','Pinch and hold on a panel\'s top bar: move the panel.','Fist on the body: move it. Two fists on the body: resize and turn.','Fist on a panel: move the panel.','Quick menu: turn your left palm toward your face.']],
+      ['TIPS',['Lock body (Tools tab) keeps the body still.','Recenter brings the body and panels back in front of you.','Switch to AR / VR from the header or the quick menu.']]];
+    g.textBaseline='alphabetic';
+    for(const [hd,lines] of HELP){g.font=`700 24px ${FONT}`;g.fillStyle=C.hema;g.fillText(hd,44,y+14);y+=40;g.font=`500 23px ${FONT}`;g.fillStyle=C.ink2;
+      for(const t of lines){for(const l of wrap(g,'•  '+t,W-96)){g.fillText(l,48,y+14);y+=31;}y+=4;}y+=14;}
+    if(false)[]
       .forEach(t=>{for(const l of wrap(g,t,W-90)){g.fillText(l,44,y+20);y+=38;}y+=14;});
   }
 }
@@ -1627,7 +1636,11 @@ function controllerModel(){
 /* ---------- inputs: unified grab (controller grip or hand fist) ---------- */
 const INPUT=[0,1].map(k=>({k,ctrl:null,grip:null,hand:null,grabbing:false,pressing:false}));
 function inputIsHand(inp){return !!(inp.hand&&inp.hand.userData.src&&inp.hand.userData.src.hand);}
-function grabPoint(inp,out){if(inputIsHand(inp)){return jointPos(inp.hand,'middle-finger-metacarpal',out)||jointPos(inp.hand,'wrist',out);}inp.grip.updateMatrixWorld();return out.setFromMatrixPosition(inp.grip.matrixWorld);}
+function grabPoint(inp,out){if(inputIsHand(inp)){return jointPos(inp.hand,'middle-finger-metacarpal',out)||jointPos(inp.hand,'wrist',out);}if(!(inp.ctrl&&inp.ctrl.userData.src)||inp.ctrl.userData.src.hand)return null;inp.grip.updateMatrixWorld();return out.setFromMatrixPosition(inp.grip.matrixWorld);}
+/* the body can only be grabbed where it is: the grab must start within reach of the body itself */
+function nearBody(pt){if(!XR.bodyBox){XR.bodyBox=new T.Box3();bounds.forEach(b=>XR.bodyBox.union(b));}atlasRoot.updateMatrixWorld();const L=atlasRoot.worldToLocal(pt.clone()),m=.12/atlasRoot.scale.x;
+  return L.x>XR.bodyBox.min.x-m&&L.x<XR.bodyBox.max.x+m&&L.y>XR.bodyBox.min.y-m&&L.y<XR.bodyBox.max.y+m&&L.z>XR.bodyBox.min.z-m&&L.z<XR.bodyBox.max.z+m;}
+function releaseInput(inp){if(inp.panelDrag){inp.panelDrag=null;}if(inp.grabbing){inp.grabbing=false;grabChanged();}XR.grabEnd=performance.now();inp.fistT=0;inp.openT=0;}
 function grabYaw(inp){const q=new T.Quaternion();if(inputIsHand(inp)){const j=inp.hand.joints.wrist;if(!j)return 0;j.getWorldQuaternion(q);}else inp.grip.getWorldQuaternion(q);return new T.Euler().setFromQuaternion(q,'YXZ').y;}
 function grabChanged(){
   const act=INPUT.filter(i=>i.grabbing);
@@ -1637,7 +1650,7 @@ function grabChanged(){
   else XR.grab=null;
 }
 function setGrab(inp,on){
-  if(on){if(inp.grabbing||inp.panelDrag)return;if(startPanelDrag(inp))return;inp.grabbing=true;grabChanged();pulse(inp.ctrl,.25);}
+  if(on){if(inp.grabbing||inp.panelDrag)return;if(startPanelDrag(inp))return;if(XR.locked)return;inp.grabbing=true;grabChanged();pulse(inp.ctrl,.25);}
   else{if(inp.panelDrag&&!inp.panelDrag.viaSelect){inp.panelDrag=null;XR.grabEnd=performance.now();return;}if(!inp.grabbing)return;inp.grabbing=false;grabChanged();XR.grabEnd=performance.now();}
 }
 function updateGrab(){
@@ -1657,14 +1670,17 @@ function setupControllers(){
     const dot=new T.Mesh(new T.RingGeometry(.005,.009,24),new T.MeshBasicMaterial({color:0x4636b8,depthTest:false}));dot.renderOrder=46;dot.visible=false;scene.add(dot);c.userData.dot=dot;
     c.addEventListener('connected',e=>{c.userData.src=e.data;line.visible=e.data.targetRayMode!=='gaze';});
     c.addEventListener('disconnected',()=>{c.userData.src=null;setGrab(inp,false);});
-    c.addEventListener('selectstart',()=>{if((inputIsHand(inp)&&inp.hand.userData.fist)||inp.grabbing||inp.panelDrag||INPUT.some(i=>i.grabbing)||performance.now()-(XR.grabEnd||0)<400)return;onSelect(c);});
-    c.addEventListener('selectend',()=>{if(inp.panelDrag&&inp.panelDrag.viaSelect){inp.panelDrag=null;XR.grabEnd=performance.now();}});
+    c.addEventListener('selectstart',()=>{if((inputIsHand(inp)&&inp.hand.userData.fist)||inp.grabbing||inp.panelDrag||INPUT.some(i=>i.grabbing)||performance.now()-(XR.grabEnd||0)<400)return;
+      if(inputIsHand(inp)){const h=panelHit(c);if(h&&h.bi<0&&h.y<130&&h.p!==XR.wrist){onSelect(c);return;}inp.pinch={t:performance.now(),ok:true};return;}
+      onSelect(c);});
+    c.addEventListener('selectend',()=>{if(inp.panelDrag&&inp.panelDrag.viaSelect){inp.panelDrag=null;XR.grabEnd=performance.now();return;}
+      const pk=inp.pinch;inp.pinch=null;if(pk&&pk.ok&&performance.now()-pk.t<800&&!inp.grabbing&&!inp.panelDrag&&!(inp.hand&&inp.hand.userData.fist))onSelect(c);});
     c.addEventListener('squeezestart',()=>{if(!inputIsHand(inp))setGrab(inp,true);});
     c.addEventListener('squeezeend',()=>{if(!inputIsHand(inp))setGrab(inp,false);});
     scene.add(c);XR.ctrls.push(c);
     const grip=renderer.xr.getControllerGrip(k);inp.grip=grip;const model=controllerModel();grip.add(model);grip.userData.model=model;
     grip.addEventListener('connected',e=>{model.visible=!e.data.hand;});scene.add(grip);
-    const hand=renderer.xr.getHand(k);inp.hand=hand;hand.addEventListener('connected',e=>{hand.userData.src=e.data;});hand.addEventListener('disconnected',()=>{hand.userData.src=null;if(hand.userData.vis)hand.userData.vis.visible=false;});scene.add(hand);
+    const hand=renderer.xr.getHand(k);inp.hand=hand;hand.addEventListener('connected',e=>{hand.userData.src=e.data;});hand.addEventListener('disconnected',()=>{hand.userData.src=null;if(hand.userData.vis)hand.userData.vis.visible=false;releaseInput(inp);});scene.add(hand);
   }
   XR.lensMesh=new T.Mesh(new T.SphereGeometry(1,32,16),new T.MeshBasicMaterial({color:0x9c92ff,wireframe:true,transparent:true,opacity:.22,depthTest:false}));XR.lensMesh.visible=false;XR.lensMesh.renderOrder=29;scene.add(XR.lensMesh);
   XR.ui=new T.Group();scene.add(XR.ui);
@@ -1722,7 +1738,7 @@ function placeWrist(head){
   if(left){
     if(inputIsHand(left)){const pf=palmFacing(left.hand,head);if(pf&&pf.dot>.55){show=true;w.mesh.position.copy(pf.c).addScaledVector(pf.n,.09);w.mesh.lookAt(head);}}
     else if(left.ctrl.userData.src){left.grip.updateMatrixWorld();const gp=new T.Vector3().setFromMatrixPosition(left.grip.matrixWorld);const up=new T.Vector3(0,1,0).applyQuaternion(left.grip.getWorldQuaternion(new T.Quaternion()));
-      w.mesh.position.copy(gp).addScaledVector(up,.1);w.mesh.lookAt(head);show=gp.distanceTo(head)<.9;}
+      w.mesh.position.copy(gp).addScaledVector(up,.1);w.mesh.lookAt(head);show=gp.distanceTo(head)<.55&&gp.y>head.y-.4;}
   }
   const now=performance.now();if(show&&!INPUT.some(i=>i.grabbing||i.panelDrag)){XR.wristT=XR.wristT||now;show=now-XR.wristT>350;}else{XR.wristT=0;show=false;}
   if(w.mesh.visible!==show){w.mesh.visible=show;if(show)w.dirty=true;}
@@ -1755,11 +1771,16 @@ function xrTick(){
   if(XR.needRecenter&&recenter()){XR.needRecenter=false;if(XR.room&&!XR.roomPlaced){XR.room.position.set(atlasRoot.position.x,0,atlasRoot.position.z);XR.room.rotation.y=atlasRoot.rotation.y;XR.roomPlaced=true;}}
   // hands: visuals + gestures
   for(const inp of INPUT){if(!inp.hand)continue;updateHandVisual(inp.hand);
-    if(inputIsHand(inp)){const gst=handGesture(inp.hand);setGrab(inp,gst.fist);}}
+    if(inputIsHand(inp)){const gst=handGesture(inp.hand),t2=performance.now();
+      if(gst.fist&&inp.pinch)inp.pinch.ok=false;
+      if(gst.fist){if(!inp.fistT){inp.fistT=t2;const gp=grabPoint(inp,new T.Vector3());inp.fistOk=!!(gp&&(panelNear(gp)||(!XR.locked&&nearBody(gp))));}inp.openT=0;}else{if(!inp.openT)inp.openT=t2;inp.fistT=0;inp.fistOk=false;}
+      if(!inp.grabbing&&!inp.panelDrag){if(gst.fist&&inp.fistOk&&t2-inp.fistT>150){inp.fistOk=false;setGrab(inp,true);}}
+      else if(!gst.fist&&t2-inp.openT>120)setGrab(inp,false);}
+    else if((inp.grabbing||(inp.panelDrag&&inp.panelDrag.hand))&&!(inp.ctrl.userData.src&&!inp.ctrl.userData.src.hand))releaseInput(inp);}
   updateGrab();
   // sticks and buttons (controllers)
   for(const c of XR.ctrls){const src=c.userData.src;if(!src||!src.gamepad)continue;const ax=src.gamepad.axes||[];const x=ax[2]||0,y=ax[3]||0;
-    if(src.handedness==='right'){if(Math.abs(x)>.2)atlasRoot.rotation.y-=x*dt*1.8;if(Math.abs(y)>.3){scaleBody(1-y*dt*.9);XR.scaleShown=now;}}
+    if(src.handedness==='right'){if(!XR.locked){if(Math.abs(x)>.45)atlasRoot.rotation.y-=Math.sign(x)*(Math.abs(x)-.45)/.55*dt*1.8;if(Math.abs(y)>.55){scaleBody(1-Math.sign(y)*(Math.abs(y)-.55)/.45*dt*.9);XR.scaleShown=now;}}}
     else{if(Math.abs(x)>.25){if(state.technique==='cutaway'){state={...state,cutDepth:Math.max(-20,Math.min(20,state.cutDepth+x*dt*12))};}else XR.lensR=Math.max(.04,Math.min(.3,XR.lensR+x*dt*.15));xrMarkDirty();}
       const latch=XR.stickLatch[src.handedness];if(Math.abs(y)>.7&&!latch){XR.stickLatch[src.handedness]=true;setState({peel:Math.max(1,Math.min(4,state.peel+(y<0?1:-1)))});}else if(Math.abs(y)<.3)XR.stickLatch[src.handedness]=false;}
     if(edge(src,4)&&typeof ST!=='undefined'&&ST.task&&state.selected.length)finishTask(false);
