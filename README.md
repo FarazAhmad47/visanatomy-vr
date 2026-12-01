@@ -6,6 +6,14 @@
 
 `https://farazahmad47.github.io/visanatomy-vr/`
 
+## About this project
+
+- **Author:** Faraz Ahmad
+- **Thesis project:** VisAnatomy is my MS thesis project, MS Computer Games Development, Air University, Islamabad.
+- **Thesis title:** *Seeing Through the Body: A User-Centred Visualization Framework for Occlusion Management and Labelling in Immersive Anatomy Learning*
+
+**Supervisor:** Dr. Hameedur Rehman, Chairperson / Head of Department, Department of Computer Games Development, Air University
+
 ---
 
 ## What it is
@@ -74,11 +82,3 @@ Open the link in a modern browser (Chrome, Edge or Firefox).
 
 - Anatomy data: **BodyParts3D**, © The Database Center for Life Science (DBCLS), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - 3D rendering: [three.js](https://threejs.org/) (MIT licence).
-
-### Project
-
-- **Author:** Faraz Ahmad
-- **Thesis project:** VisAnatomy is my MS thesis project, MS Computer Games Development, Air University, Islamabad.
-- **Thesis title:** *Seeing Through the Body: A User-Centred Visualization Framework for Occlusion Management and Labelling in Immersive Anatomy Learning*
-
-**Supervisor:** Dr. Hameedur Rehman, Chairperson / Head of Department, Department of Computer Games Development, Air University
