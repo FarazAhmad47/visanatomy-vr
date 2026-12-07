@@ -918,7 +918,7 @@ cv.addEventListener('pointerup',e=>{
 
 /* ---------- Focus label ---------- */
 const focusLabel=document.createElement('div');focusLabel.className='focus-label';focusLabel.hidden=true;focusLabel.innerHTML='<div class="tag"><i></i><span></span></div><div class="stem"></div>';el.appendChild(focusLabel);
-function placeFocusLabel(){if(state.labels){focusLabel.hidden=true;return;}
+function placeFocusLabel(){if(renderer.xr.isPresenting){focusLabel.hidden=true;return;}if(state.labels){focusLabel.hidden=true;return;}
   const s=state;if(!ready||!chosen||!s.selected.length||amount>.4){focusLabel.hidden=true;return;}
   const box=selectionBox(s.selected);const c=box.getCenter(new T.Vector3());c.y=box.max.y;
   const p=c.project(camera);if(p.z<-1||p.z>1){focusLabel.hidden=true;return;}
@@ -1089,6 +1089,7 @@ $('searchInput').addEventListener('keydown',e=>{
 const ICON_WARN='<svg class="i" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>';
 function phaseText(v){return v<.03?'Assembled body':v<.5?'Systems pulled apart':v<.97?'Laying out pieces':'Every piece laid out';}
 function render(){
+  if(renderer.xr&&renderer.xr.isPresenting){dirty=true;return;}
   const s=state;
   if(atlas){const c=counts(),active=SYSTEMS.filter(x=>c[x.id]>0);
     const rc={};parts.forEach(p=>{if(inRegion(p,s.region))rc[p.system]=(rc[p.system]||0)+1;});const rmax=Math.max(1,...Object.values(rc));
@@ -1377,11 +1378,12 @@ const C={bg:'rgba(247,249,250,.97)',ink:'#17232b',ink2:'#33434d',muted:'#5d6b75'
 
 /* ---------- canvas panels ---------- */
 function makePanel(wPx,hPx,wM,build){
-  const canvas=makeTextCanvas(wPx,hPx),tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
+  const canvas=makeTextCanvas(wPx,hPx),tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.generateMipmaps=false;tex.minFilter=T.LinearFilter;
   const mesh=new T.Mesh(new T.PlaneGeometry(wM,wM*hPx/wPx),new T.MeshBasicMaterial({map:tex,transparent:true}));mesh.renderOrder=40;
   const p={mesh,canvas,g:canvas.getContext('2d'),tex,w:wPx,h:hPx,build,buttons:[],hover:-1,dirty:true};mesh.userData.panel=p;return p;
 }
 function drawPanel(p){
+  if(p.sigFn&&!p.force){const sg=p.sigFn();if(sg===p.lastSig){p.dirty=false;return;}p.lastSig=sg;}p.force=false;
   const g=p.g;g.clearRect(0,0,p.w,p.h);roundRect(g,6,6,p.w-12,p.h-12,36);g.fillStyle=C.bg;g.fill();g.strokeStyle=C.line;g.lineWidth=3;g.stroke();
   p.buttons=[];p.build(p,g);
   p.buttons.forEach((b,i)=>{if(b.draw)return b.draw(g,i===p.hover);
@@ -1398,7 +1400,7 @@ function drawPanel(p){
 const B=(p,x,y,w,h,label,act,o={})=>p.buttons.push({x,y,w,h,label,act,...o});
 function heading(g,t,x,y){g.font=`600 22px ${FONT}`;g.fillStyle=C.muted;g.fillText(t.toUpperCase(),x,y);}
 function rowButtons(p,x,y,w,h,items,gap=10){const bw=(w-gap*(items.length-1))/items.length;items.forEach((it,k)=>B(p,x+k*(bw+gap),y,bw,h,it.label,it.act,it));}
-function xrMarkDirty(){if(XR.menu)XR.menu.dirty=true;if(XR.info)XR.info.dirty=true;}
+function xrMarkDirty(force){[XR.menu,XR.info,XR.wrist].forEach(p=>{if(p){p.dirty=true;if(force)p.force=true;}});}
 function xrPanelUpdate(){xrMarkDirty();}
 
 /* ---------- menu panel ---------- */
@@ -1597,16 +1599,20 @@ const HAND_J=['wrist','thumb-metacarpal','thumb-phalanx-proximal','thumb-phalanx
 const HAND_BONES=[['wrist','thumb-metacarpal'],['thumb-metacarpal','thumb-phalanx-proximal'],['thumb-phalanx-proximal','thumb-phalanx-distal'],['thumb-phalanx-distal','thumb-tip']];
 ['index','middle','ring','pinky'].forEach(f=>{const s=['metacarpal','phalanx-proximal','phalanx-intermediate','phalanx-distal','tip'].map(x=>f+'-finger-'+x);HAND_BONES.push(['wrist',s[0]]);for(let i=0;i<4;i++)HAND_BONES.push([s[i],s[i+1]]);});
 HAND_BONES.push(['index-finger-phalanx-proximal','middle-finger-phalanx-proximal'],['middle-finger-phalanx-proximal','ring-finger-phalanx-proximal'],['ring-finger-phalanx-proximal','pinky-finger-phalanx-proximal']);
-const handMat=new T.MeshLambertMaterial({color:0xece8f7,emissive:0x1b1640,transparent:true,opacity:.95}),jointG=new T.SphereGeometry(1,10,8),boneG=new T.CylinderGeometry(1,1,1,8,1);
+const handMat=new T.MeshLambertMaterial({color:0xece8f7,emissive:0x1b1640}),jointG=new T.SphereGeometry(1,10,8),boneG=new T.CylinderGeometry(1,1,1,8,1);
 const _a=new T.Vector3(),_b=new T.Vector3(),_up=new T.Vector3(0,1,0);
 function jointPos(h,name,out){const j=h.joints&&h.joints[name];if(!j||!j.visible)return null;return out.setFromMatrixPosition(j.matrixWorld);}
+const _hm=new T.Matrix4(),_hq=new T.Quaternion(),_hs=new T.Vector3(),_hc=new T.Vector3(),_hz=new T.Matrix4().makeScale(0,0,0);
+function makeHandVis(){const g=new T.Group(),J=new T.InstancedMesh(jointG,handMat,HAND_J.length),Bn=new T.InstancedMesh(boneG,handMat,HAND_BONES.length);
+  [J,Bn].forEach(m=>{m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);for(let i=0;i<m.count;i++)m.setMatrixAt(i,_hz);});g.add(J,Bn);g.userData.J=J;g.userData.Bn=Bn;g.visible=false;scene.add(g);return g;}
 function updateHandVisual(h){
-  if(!h.userData.vis){const g=new T.Group();g.userData.j={};g.userData.b=[];HAND_J.forEach(n=>{const m=new T.Mesh(jointG,handMat);g.add(m);g.userData.j[n]=m;});HAND_BONES.forEach(()=>{const m=new T.Mesh(boneG,handMat);g.add(m);g.userData.b.push(m);});scene.add(g);h.userData.vis=g;}
+  if(!h.userData.vis)h.userData.vis=makeHandVis();
   const g=h.userData.vis,src=h.userData.src;g.visible=!!(src&&src.hand);if(!g.visible)return;
-  h.updateMatrixWorld(true);
-  HAND_J.forEach(n=>{const m=g.userData.j[n],j=h.joints[n];if(!j||!j.visible){m.visible=false;return;}m.visible=true;m.position.setFromMatrixPosition(j.matrixWorld);m.scale.setScalar((j.jointRadius||.008)*(n.endsWith('tip')?1.0:1.1));});
-  HAND_BONES.forEach(([a,b],i)=>{const m=g.userData.b[i];if(!jointPos(h,a,_a)||!jointPos(h,b,_b)){m.visible=false;return;}m.visible=true;const len=_a.distanceTo(_b);m.position.copy(_a).add(_b).multiplyScalar(.5);
-    m.quaternion.setFromUnitVectors(_up,_b.clone().sub(_a).normalize());const r=(h.joints[a].jointRadius||.008)*.8;m.scale.set(r,len,r);});
+  h.updateMatrixWorld(true);const J=g.userData.J,Bn=g.userData.Bn;let vis=0;
+  HAND_J.forEach((n,i)=>{const j=h.joints&&h.joints[n];if(!j||!j.visible){J.setMatrixAt(i,_hz);return;}vis++;_a.setFromMatrixPosition(j.matrixWorld);const r=(j.jointRadius||.008)*(n.endsWith('tip')?1:1.1);_hm.makeScale(r,r,r).setPosition(_a);J.setMatrixAt(i,_hm);});
+  HAND_BONES.forEach(([a,b],i)=>{if(!jointPos(h,a,_a)||!jointPos(h,b,_b)){Bn.setMatrixAt(i,_hz);return;}vis++;const len=_a.distanceTo(_b);_hc.copy(_b).sub(_a).normalize();_hq.setFromUnitVectors(_up,_hc);
+    const r=(h.joints[a].jointRadius||.008)*.8;_hs.set(r,len,r);_hc.copy(_a).add(_b).multiplyScalar(.5);_hm.compose(_hc,_hq,_hs);Bn.setMatrixAt(i,_hm);});
+  J.instanceMatrix.needsUpdate=true;Bn.instanceMatrix.needsUpdate=true;g.userData.visibleParts=vis;
 }
 function handGesture(h){
   // returns {pinch, fist} from joint distances, with hysteresis
@@ -1614,7 +1620,8 @@ function handGesture(h){
   const t=new T.Vector3(),ix=new T.Vector3(),palm=new T.Vector3();if(!jointPos(h,'thumb-tip',t)||!jointPos(h,'index-finger-tip',ix)||!jointPos(h,'middle-finger-metacarpal',palm))return {pinch:false,fist:false};
   const tips=['index-finger-tip','middle-finger-tip','ring-finger-tip','pinky-finger-tip'].map(n=>jointPos(h,n,new T.Vector3())).filter(Boolean);
   const curl=tips.reduce((a,p)=>a+p.distanceTo(palm),0)/Math.max(1,tips.length);
-  u.fist=u.fist?curl<.075:curl<.06;
+  const idxD=tips.length?tips[0].distanceTo(palm):1;
+  u.fist=u.fist?curl<.075:(curl<.06&&idxD<(u.selecting?.045:.06));
   const pd=t.distanceTo(ix);u.pinch=!u.fist&&(u.pinch?pd<.035:pd<.018);
   return {pinch:u.pinch,fist:u.fist};
 }
@@ -1656,7 +1663,7 @@ function bringBody(){
 }
 function updateBring(){const b=XR.bring;if(!b)return;if(XR.grab||XR.locked){XR.bring=null;return;}
   const k=Math.min(1,(performance.now()-b.t0)/450),e=1-Math.pow(1-k,3);atlasRoot.position.lerpVectors(b.from,b.to,e);if(k>=1)XR.bring=null;}
-function releaseInput(inp){if(inp.panelDrag){inp.panelDrag=null;}if(inp.grabbing){inp.grabbing=false;grabChanged();}XR.grabEnd=performance.now();inp.fistT=0;inp.openT=0;}
+function releaseInput(inp){if(inp.panelDrag){inp.panelDrag=null;}if(inp.grabbing){inp.grabbing=false;grabChanged();}inp.grabEnd=XR.grabEnd=performance.now();inp.fistT=0;inp.openT=0;}
 function grabYaw(inp){const q=new T.Quaternion();if(inputIsHand(inp)){const j=inp.hand.joints.wrist;if(!j)return 0;j.getWorldQuaternion(q);}else inp.grip.getWorldQuaternion(q);return new T.Euler().setFromQuaternion(q,'YXZ').y;}
 function grabChanged(){
   const act=INPUT.filter(i=>i.grabbing);
@@ -1666,9 +1673,9 @@ function grabChanged(){
   else XR.grab=null;
 }
 function setGrab(inp,on){
-  if(on){if(inp.grabbing||inp.panelDrag)return;if(startPanelDrag(inp))return;if(XR.locked)return;
-    if(!inputIsHand(inp)&&inp.ctrl.userData.src&&bodyFar()&&rayAtBody(inp.ctrl)){bringBody();pulse(inp.ctrl,.4);XR.grabEnd=performance.now();return;}inp.grabbing=true;grabChanged();pulse(inp.ctrl,.25);}
-  else{if(inp.panelDrag&&!inp.panelDrag.viaSelect){inp.panelDrag=null;XR.grabEnd=performance.now();return;}if(!inp.grabbing)return;inp.grabbing=false;grabChanged();XR.grabEnd=performance.now();}
+  if(on){if(inp.grabbing||inp.panelDrag)return;if(startPanelDrag(inp)){if(inp.pinch)inp.pinch.ok=false;return;}if(XR.locked)return;
+    if(!inputIsHand(inp)&&inp.ctrl.userData.src&&bodyFar()&&rayAtBody(inp.ctrl)){bringBody();pulse(inp.ctrl,.4);inp.grabEnd=XR.grabEnd=performance.now();return;}inp.grabbing=true;if(inp.pinch)inp.pinch.ok=false;grabChanged();pulse(inp.ctrl,.25);}
+  else{if(inp.panelDrag&&!inp.panelDrag.viaSelect){inp.panelDrag=null;inp.grabEnd=XR.grabEnd=performance.now();return;}if(!inp.grabbing)return;inp.grabbing=false;grabChanged();inp.grabEnd=XR.grabEnd=performance.now();}
 }
 function updateGrab(){
   const g=XR.grab;if(!g)return;
@@ -1687,22 +1694,41 @@ function setupControllers(){
     const dot=new T.Mesh(new T.RingGeometry(.005,.009,24),new T.MeshBasicMaterial({color:0x4636b8,depthTest:false}));dot.renderOrder=46;dot.visible=false;scene.add(dot);c.userData.dot=dot;
     c.addEventListener('connected',e=>{c.userData.src=e.data;line.visible=e.data.targetRayMode!=='gaze';});
     c.addEventListener('disconnected',()=>{c.userData.src=null;setGrab(inp,false);});
-    c.addEventListener('selectstart',()=>{if((inputIsHand(inp)&&inp.hand.userData.fist)||inp.grabbing||inp.panelDrag||INPUT.some(i=>i.grabbing)||performance.now()-(XR.grabEnd||0)<400)return;
-      if(inputIsHand(inp)){const h=panelHit(c);if(h&&h.bi<0&&h.y<130&&h.p!==XR.wrist){onSelect(c);return;}inp.pinch={t:performance.now(),ok:true};return;}
+    c.addEventListener('selectstart',()=>{const now=performance.now();
+      if(inputIsHand(inp))inp.hand.userData.selecting=true;
+      if(inp.grabbing||inp.panelDrag||now-(inp.grabEnd||0)<300)return;
+      if(inputIsHand(inp)){
+        if(inp.hand.userData.fist&&inp.fistT&&now-inp.fistT>150)return;
+        const h=panelHit(c);
+        if(h&&h.bi<0&&h.y<130&&h.p!==XR.wrist){onSelect(c);return;}
+        /* remember what the hand pointed at when the pinch began: the ray shifts as the fingers close and open */
+        inp.pinch={t:now,ok:true,hit:h&&h.bi>=0?{p:h.p,b:h.p.buttons[h.bi]}:null,onPanel:!!h,near:!!c.userData.nearPanel,m:c.matrixWorld.clone()};
+        if(h&&h.bi>=0)updHL(h.p,h.bi);
+        return;}
       onSelect(c);});
-    c.addEventListener('selectend',()=>{if(inp.panelDrag&&inp.panelDrag.viaSelect){inp.panelDrag=null;XR.grabEnd=performance.now();return;}
-      const pk=inp.pinch;inp.pinch=null;if(pk&&pk.ok&&performance.now()-pk.t<800&&!inp.grabbing&&!inp.panelDrag&&!(inp.hand&&inp.hand.userData.fist))onSelect(c);});
+    c.addEventListener('selectend',()=>{
+      if(inputIsHand(inp))inp.hand.userData.selecting=false;
+      if(inp.panelDrag&&inp.panelDrag.viaSelect){inp.panelDrag=null;inp.grabEnd=XR.grabEnd=performance.now();return;}
+      const pk=inp.pinch;inp.pinch=null;if(!pk||!pk.ok||inp.grabbing||inp.panelDrag)return;
+      XR.pointerCtrl=c;
+      if(pk.hit){const b=pk.hit.b;if(b&&!b.disabled){b.act&&b.act();xrMarkDirty(true);pulse(c,.5);}return;}
+      if(pk.onPanel||pk.near)return;
+      xrPick({matrixWorld:pk.m,userData:c.userData});});
     c.addEventListener('squeezestart',()=>{if(!inputIsHand(inp))setGrab(inp,true);});
     c.addEventListener('squeezeend',()=>{if(!inputIsHand(inp))setGrab(inp,false);});
     scene.add(c);XR.ctrls.push(c);
     const grip=renderer.xr.getControllerGrip(k);inp.grip=grip;const model=controllerModel();grip.add(model);grip.userData.model=model;
     grip.addEventListener('connected',e=>{model.visible=!e.data.hand;});scene.add(grip);
-    const hand=renderer.xr.getHand(k);inp.hand=hand;hand.addEventListener('connected',e=>{hand.userData.src=e.data;});hand.addEventListener('disconnected',()=>{hand.userData.src=null;if(hand.userData.vis)hand.userData.vis.visible=false;releaseInput(inp);});scene.add(hand);
+    const hand=renderer.xr.getHand(k);inp.hand=hand;hand.userData.vis=makeHandVis();hand.addEventListener('connected',e=>{hand.userData.src=e.data;});hand.addEventListener('disconnected',()=>{hand.userData.src=null;if(hand.userData.vis)hand.userData.vis.visible=false;releaseInput(inp);});scene.add(hand);
   }
   XR.lensMesh=new T.Mesh(new T.SphereGeometry(1,32,16),new T.MeshBasicMaterial({color:0x9c92ff,wireframe:true,transparent:true,opacity:.22,depthTest:false}));XR.lensMesh.visible=false;XR.lensMesh.renderOrder=29;scene.add(XR.lensMesh);
   XR.ui=new T.Group();scene.add(XR.ui);
   XR.menu=makePanel(1024,1340,.6,buildMenu);XR.info=makePanel(1024,1300,.52,buildInfo);XR.ui.add(XR.menu.mesh,XR.info.mesh);
+  const S=()=>state;
+  XR.menu.sigFn=()=>{const s=S();return JSON.stringify([XR.tab,s.lens,s.technique,s.peel,Math.round(s.cutDepth),Math.round(XR.lensR*200),Math.round(s.ctxOpacity*100),Math.round(s.explode*100),XR.labelMode,!!XR.locked,s.visible.join(),s.region,!!s.regionContext,XR.mode,!!XR.supAR,!!XR.supVR,current&&current.key]);};
+  XR.info.sigFn=()=>{const s=S(),tk=(typeof ST!=='undefined'&&ST.task)?[ST.task.k,!!ST.task.practice,Math.ceil((performance.now()-ST.t0)/1000)]:0;return JSON.stringify([tk,chosen&&chosen.name,s.selected.length,s.selected[0],s.selected[s.selected.length-1],!!s.isolate,!!s.context]);};
   XR.wrist=makePanel(640,520,.17,buildWrist);XR.wrist.mesh.visible=false;scene.add(XR.wrist.mesh);
+  XR.wrist.sigFn=()=>{const s=S();return JSON.stringify([s.lens,s.technique,XR.labelMode,!!XR.panelsOn,XR.mode,!!XR.supAR,!!XR.supVR,!!XR.locked]);};
   XR.scaleTag=makePanel(320,96,.12,(p,g)=>{g.font=`700 52px ${DFONT}`;g.fillStyle=C.ink;g.textAlign='center';g.fillText(Math.round(atlasRoot.scale.x*200)+'%',160,66);g.textAlign='left';});XR.scaleTag.mesh.visible=false;scene.add(XR.scaleTag.mesh);
 }
 function panelsFor(){return [XR.menu,XR.info,XR.wrist].filter(p=>p&&p.mesh.visible&&(p.mesh.parent===scene||XR.ui.visible));}
@@ -1773,7 +1799,7 @@ renderer.xr.addEventListener('sessionstart',()=>{
   XR.lastT=performance.now();xrMarkDirty();xrFrame=xrTick;
 });
 renderer.xr.addEventListener('sessionend',()=>{
-  xrFrame=null;if(XR.pendingSwitch){const m=XR.pendingSwitch;XR.pendingSwitch=null;setTimeout(()=>startXR(m,true),60);}if(current&&current.key==='maleVR'&&cache.male){activate(cache.male);buildSystemList();render();}atlasRoot.scale.setScalar(1);atlasRoot.position.set(0,0,0);atlasRoot.rotation.set(0,0,0);
+  setTimeout(()=>{render();},0);xrFrame=null;if(XR.pendingSwitch){const m=XR.pendingSwitch;XR.pendingSwitch=null;setTimeout(()=>startXR(m,true),60);}if(current&&current.key==='maleVR'&&cache.male){activate(cache.male);buildSystemList();render();}atlasRoot.scale.setScalar(1);atlasRoot.position.set(0,0,0);atlasRoot.rotation.set(0,0,0);
   if(XR.room)scene.remove(XR.room);scene.background=xrSaved?xrSaved.bg:null;if(XR.platCol!==undefined)platMat.color.setHex(XR.platCol);
   LENS_U.uLensMode.value=0;INPUT.forEach(i=>{i.grabbing=false;});XR.grab=null;if(XR.lensMesh)XR.lensMesh.visible=false;XR.sprites.forEach(s=>{scene.remove(s.sp);scene.remove(s.line);});XR.sprites.clear();
   if(XR.ui)XR.ui.visible=false;if(XR.wrist)XR.wrist.mesh.visible=false;XR.ctrls.forEach(c=>c.userData.dot.visible=false);
@@ -1789,7 +1815,7 @@ function xrTick(){
   // hands: visuals + gestures
   for(const inp of INPUT){if(!inp.hand)continue;updateHandVisual(inp.hand);
     if(inputIsHand(inp)){const gst=handGesture(inp.hand),t2=performance.now();
-      if(gst.fist&&inp.pinch)inp.pinch.ok=false;
+      if(gst.fist&&inp.pinch&&inp.fistT&&t2-inp.fistT>150)inp.pinch.ok=false;
       if(inp.pinch&&inp.pinch.ok&&t2-inp.pinch.t>450&&!XR.locked&&bodyFar()&&rayAtBody(inp.ctrl)){inp.pinch.ok=false;bringBody();}
       if(gst.fist){if(!inp.fistT){inp.fistT=t2;const gp=grabPoint(inp,new T.Vector3());inp.fistOk=!!(gp&&(panelNear(gp)||(!XR.locked&&nearBody(gp))));}inp.openT=0;}else{if(!inp.openT)inp.openT=t2;inp.fistT=0;inp.fistOk=false;}
       if(!inp.grabbing&&!inp.panelDrag){if(gst.fist&&inp.fistOk&&t2-inp.fistT>150){inp.fistOk=false;setGrab(inp,true);}}
@@ -1906,14 +1932,14 @@ async function prewarmVR(){
     if(!XR.room){XR.room=buildHospital();await wait(60);}
     for(const pnl of [XR.menu,XR.info,XR.wrist]){drawPanel(pnl);await wait(60);}
     const reps=new Map(),sig=m=>m.type+(m.map?'M':'')+(m.transparent?'T':'')+(m.vertexColors?'V':'')+m.side+(m.depthTest?'':'D')+(m.wireframe?'W':'');
-    const collect=o=>o&&o.traverse(x=>{const m=x.material;if(!m||Array.isArray(m))return;const k=sig(m);if(!reps.has(k))reps.set(k,x);});
-    [XR.room,XR.ui,XR.wrist&&XR.wrist.mesh,XR.lensMesh,XR.scaleTag&&XR.scaleTag.mesh,...XR.ctrls,...INPUT.map(i=>i.grip)].forEach(collect);
+    const collect=o=>o&&o.traverse(x=>{const m=x.material;if(!m||Array.isArray(m))return;const k=sig(m)+(x.isInstancedMesh?'I':'');if(!reps.has(k))reps.set(k,x);});
+    [...INPUT.map(i=>i.hand&&i.hand.userData.vis),XR.room,XR.ui,XR.wrist&&XR.wrist.mesh,XR.lensMesh,XR.scaleTag&&XR.scaleTag.mesh,...XR.ctrls,...INPUT.map(i=>i.grip)].forEach(collect);
     if(current)current.ghosts.forEach(collect);
     const spr=new T.Sprite(new T.SpriteMaterial({map:XR.menu.tex,depthTest:false,transparent:true}));reps.set('sprite',spr);
     const dl=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3(0,1,0)]),new T.LineDashedMaterial({color:0x33434d,dashSize:.01,gapSize:.01,depthTest:false,transparent:true}));reps.set('dash',dl);
     const hm=new T.Mesh(jointG,handMat);reps.set('hand',hm);
     for(const o of reps.values()){
-      let t;if(o.isSprite)t=new T.Sprite(o.material);else if(o.isLine)t=new (o.isLineSegments?T.LineSegments:T.Line)(o.geometry,o.material);else if(o.isPoints)t=new T.Points(o.geometry,o.material);else t=new T.Mesh(o.geometry,o.material);
+      let t;if(o.isInstancedMesh)t=new T.InstancedMesh(o.geometry,o.material,1);else if(o.isSprite)t=new T.Sprite(o.material);else if(o.isLine)t=new (o.isLineSegments?T.LineSegments:T.Line)(o.geometry,o.material);else if(o.isPoints)t=new T.Points(o.geometry,o.material);else t=new T.Mesh(o.geometry,o.material);
       t.frustumCulled=false;scene.add(t);try{renderer.compile(scene,camera);}catch(e){}scene.remove(t);await wait(50);
     }
     XR.ready=true;
