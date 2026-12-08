@@ -542,7 +542,7 @@ button.chip-sm:hover{border-color:var(--hema);color:var(--ink)}
         <section><h3>Show and hide</h3><p>Pick a <b>region</b> in the top bar, or turn body <b>systems</b> on and off in the panel on the left. <b>Context</b> keeps the rest of the body faintly visible.</p></section>
         <section><h3>Look inside</h3><p>Open the magnifier on the right. Choose <b>Lens</b>, <b>X-ray</b>, <b>Cutaway</b> or <b>Peel</b>, then pick how deep to go: skin, muscle, bone or vessels. The lens follows your pointer and can be locked to a selection.</p></section>
         <section><h3>Labels and explode</h3><p>The tag button turns labels on and off; a dashed label means the structure is hidden behind something. Use the <b>Explode</b> slider to pull the body apart.</p></section>
-        <section><h3>VR and AR</h3><p>With a headset connected, <b>Enter VR</b> (virtual anatomy lab) and <b>Enter AR</b> (the body in your real room) appear at the top. Inside the headset, switch with <b>Switch to AR / VR</b> in the menu or quick menu.</p></section>
+        <section><h3>VR and AR</h3><p>With a headset connected, <b>Enter VR</b> (virtual anatomy lab) and <b>Enter AR</b> (the body in your real room) appear at the top. Inside the headset, press <b>Switch to AR / VR</b> in the menu or quick menu and confirm: it changes instantly, without leaving the headset.</p></section>
         <section><h3>Headset: controllers</h3><dl class="shortcuts"><dt>Trigger</dt><dd>Select a structure or press a button</dd><dt>Trigger on top bar</dt><dd>Hold to move a panel</dd><dt>Grip on body</dt><dd>Move and turn the body</dd><dt>Both grips</dt><dd>Pull apart / push together to resize</dd><dt>Grip at far body</dt><dd>Pull it within reach</dd><dt>Grip on panel</dt><dd>Move the panel</dd><dt>Right stick</dt><dd>Turn (left/right), resize (up/down)</dd><dt>Left stick</dt><dd>Layer depth (up/down), lens size or cut depth (left/right)</dd><dt>B / Y</dt><dd>Clear selection</dd><dt>A / X</dt><dd>Confirm a study answer</dd><dt>Left controller to face</dt><dd>Quick menu</dd></dl></section>
         <section><h3>Headset: hands</h3><dl class="shortcuts"><dt>Pinch + release</dt><dd>Select a structure or press a button</dd><dt>Fingertip touch</dt><dd>Press a button directly</dd><dt>Pinch + hold top bar</dt><dd>Move a panel</dd><dt>Fist on body</dt><dd>Move the body</dd><dt>Two fists on body</dt><dd>Resize and turn</dd><dt>Pinch + hold far body</dt><dd>Pull it within reach</dd><dt>Fist on panel</dt><dd>Move the panel</dd><dt>Left palm to face</dt><dd>Quick menu</dd></dl><p style="margin-top:8px!important"><b>Bring body</b> (quick menu) pulls the body within reach without walking. <b>Lock body</b> (Tools tab) keeps the body still. <b>Recenter</b> brings the body and panels back in front of you.</p></section>
         <section><h3>Keyboard</h3><dl class="shortcuts"><dt><kbd>/</kbd></dt><dd>Search</dd><dt><kbd>0</kbd>–<kbd>6</kbd></dt><dd>Regions</dd><dt><kbd>L</kbd></dt><dd>Look-inside tools</dd><dt><kbd>T</kbd></dt><dd>Labels</dd><dt><kbd>H</kbd> <kbd>F</kbd> <kbd>I</kbd></dt><dd>Highlight, Focus, Isolate</dd><dt><kbd>Z</kbd></dt><dd>Zoom to selection</dd><dt><kbd>E</kbd></dt><dd>Explode</dd><dt><kbd>R</kbd></dt><dd>Reset</dd><dt><kbd>Esc</kbd></dt><dd>Close</dd></dl></section>
@@ -1360,12 +1360,36 @@ async function prepareVR(){
 }
 async function startXR(mode,fromSwitch){
   $('xrResume').hidden=true;
-  try{const session=await navigator.xr.requestSession(mode,{requiredFeatures:['local-floor'],optionalFeatures:['hand-tracking','bounded-floor']});
-    XR.mode=mode;renderer.xr.setReferenceSpaceType('local-floor');try{renderer.xr.setFramebufferScaleFactor(LITE?.8:1);}catch(e){}if(renderer.xr.setFoveation)renderer.xr.setFoveation(1);await renderer.xr.setSession(session);}
+  const sess=XR.supAR?'immersive-ar':mode; // an AR session can show both views, so VR <-> AR never has to leave the headset
+  try{const session=await navigator.xr.requestSession(sess,{requiredFeatures:['local-floor'],optionalFeatures:['hand-tracking','bounded-floor']});
+    XR.sessionMode=sess;XR.mode=mode;renderer.xr.setReferenceSpaceType('local-floor');try{renderer.xr.setFramebufferScaleFactor(LITE?.8:1);}catch(e){}if(renderer.xr.setFoveation)renderer.xr.setFoveation(1);await renderer.xr.setSession(session);}
   catch(e){console.error(e);if(fromSwitch){$('xrResumeBtn').querySelector('span').textContent=mode==='immersive-ar'?'Continue in AR':'Continue in VR';$('xrResumeBtn').onclick=()=>startXR(mode);$('xrResume').hidden=false;}else alert('Could not start the immersive session on this device.');}
 }
+function canSwitch(){return XR.sessionMode==='immersive-ar'||(XR.mode==='immersive-ar'?!!XR.supVR:!!XR.supAR);}
+function applyView(mode){
+  XR.mode=mode;const vr=mode!=='immersive-ar';
+  if(vr){if(!XR.room)XR.room=buildHospital();if(!XR.room.parent)scene.add(XR.room);
+    if(!XR.roomPlaced&&!XR.needRecenter){XR.room.position.set(atlasRoot.position.x,0,atlasRoot.position.z);XR.room.rotation.y=atlasRoot.rotation.y;XR.roomPlaced=true;}
+    ground.visible=false;platMat.color.set(0x5d6a73);scene.background=new T.Color(0xe3eeeb);}
+  else{if(XR.room&&XR.room.parent)scene.remove(XR.room);scene.background=null;if(XR.platCol!==undefined)platMat.color.setHex(XR.platCol);}
+  xrMarkDirty();
+}
+function buildConfirm(p,g){
+  const toAR=XR.mode!=='immersive-ar',W=p.w;
+  g.font=`700 44px ${DFONT}`;g.fillStyle=C.ink;g.fillText(toAR?'Switch to AR?':'Switch to VR?',40,80);
+  g.font=`500 25px ${FONT}`;g.fillStyle=C.ink2;g.fillText(toAR?'Your real room will appear around the body.':'The virtual anatomy lab will appear around you.',42,126,W-84);
+  g.fillStyle=C.muted;g.font=`500 21px ${FONT}`;g.fillText('The body, panels and your selection stay as they are.',42,162,W-84);
+  B(p,40,p.h-110,(W-100)/2,74,'Cancel',()=>{XR.confirm.mesh.visible=false;},{fs:30});
+  B(p,60+(W-100)/2,p.h-110,(W-100)/2,74,toAR?'Switch to AR':'Switch to VR',()=>{XR.confirm.mesh.visible=false;applyView(toAR?'immersive-ar':'immersive-vr');},{fs:30,on:true});
+}
+function showSwitchConfirm(){
+  const c=XR.confirm;if(!c)return;const cam=renderer.xr.getCamera(),head=new T.Vector3().setFromMatrixPosition(cam.matrixWorld);
+  const fwd=new T.Vector3(0,0,-1).applyQuaternion(cam.quaternion);fwd.y=0;if(fwd.lengthSq()<1e-4)fwd.set(0,0,-1);fwd.normalize();
+  c.mesh.position.copy(head).addScaledVector(fwd,.5);c.mesh.position.y=head.y-.12;facePanel(c.mesh,head);c.force=true;drawPanel(c);c.mesh.visible=true;
+}
 function switchXR(){
-  // end this session and immediately start the other mode, keeping the body's size, selection and tools
+  if(XR.sessionMode==='immersive-ar'){showSwitchConfirm();return;}
+  // fallback for headsets without AR support: end this session and start the other mode
   const other=XR.mode==='immersive-ar'?'immersive-vr':'immersive-ar';if(other==='immersive-ar'?!XR.supAR:!XR.supVR)return;
   XR.pendingSwitch=other;XR.keepScale=atlasRoot.scale.x;const se=renderer.xr.getSession();if(se)se.end().catch(()=>{});
 }
@@ -1408,7 +1432,7 @@ function buildMenu(p,g){
   const s=state,W=p.w;let y=70;
   g.font=`700 46px ${DFONT}`;g.fillStyle=C.ink;g.fillText('VisAnatomy',40,y+8);g.font=`500 22px ${FONT}`;g.fillStyle=C.muted;g.fillText(XR.mode==='immersive-ar'?'Augmented reality (passthrough)':'Virtual reality',42,y+42);
   B(p,W-520,y-30,150,58,'Recenter',()=>{XR.needRecenter=true;},{fs:24});
-  {const toAR=XR.mode!=='immersive-ar',can=toAR?XR.supAR:XR.supVR;B(p,W-360,y-30,170,58,toAR?'Switch to AR':'Switch to VR',()=>switchXR(),{fs:24,disabled:!can,on:false});}
+  {const toAR=XR.mode!=='immersive-ar',can=canSwitch();B(p,W-360,y-30,170,58,toAR?'Switch to AR':'Switch to VR',()=>switchXR(),{fs:24,disabled:!can,on:false});}
   B(p,W-180,y-30,140,58,'Exit',()=>{const se=renderer.xr.getSession();se&&se.end();},{fs:24});
   y=150;rowButtons(p,40,y,W-80,64,[['tools','Tools'],['systems','Systems'],['regions','Regions'],['help','Help']].map(([id,l])=>({label:l,on:XR.tab===id,act:()=>{XR.tab=id;}})));
   y=250;
@@ -1445,7 +1469,7 @@ function buildMenu(p,g){
     g.font=`500 27px ${FONT}`;g.fillStyle=C.ink2;
     const HELP=[['CONTROLLERS',['Trigger: select a structure or press a button.','Trigger held on a panel\'s top bar: move the panel.','Grip on the body: move and turn it. Both grips: pull apart / push together to resize.','Grip pointing at a far-away body: pull it within reach.','Grip on a panel: move the panel.','Right stick: turn the body (left/right), resize (up/down).','Left stick: layer depth (up/down), lens size or cut depth (left/right).','B / Y: clear selection.  A / X: confirm a study answer.','Quick menu: raise the left controller near your face.']],
       ['HANDS',['Pinch and release: select a structure or press a button.','Touch a button with your index fingertip to press it.','Pinch and hold on a panel\'s top bar: move the panel.','Fist on the body: move it. Two fists on the body: resize and turn.','Pinch and hold on a far-away body: pull it within reach.','Fist on a panel: move the panel.','Quick menu: turn your left palm toward your face.']],
-      ['TIPS',['Bring body (quick menu) pulls the body within reach.','Lock body (Tools tab) keeps the body still.','Recenter brings the body and panels back in front of you.','Switch to AR / VR from the header or the quick menu.']]];
+      ['TIPS',['Bring body (quick menu) pulls the body within reach.','Lock body (Tools tab) keeps the body still.','Recenter brings the body and panels back in front of you.','Switch to AR / VR from the header or the quick menu, then confirm. It changes instantly, without leaving the headset.']]];
     g.textBaseline='alphabetic';
     for(const [hd,lines] of HELP){g.font=`700 24px ${FONT}`;g.fillStyle=C.hema;g.fillText(hd,44,y+14);y+=40;g.font=`500 23px ${FONT}`;g.fillStyle=C.ink2;
       for(const t of lines){for(const l of wrap(g,'•  '+t,W-96)){g.fillText(l,48,y+14);y+=31;}y+=4;}y+=14;}
@@ -1725,13 +1749,14 @@ function setupControllers(){
   XR.ui=new T.Group();scene.add(XR.ui);
   XR.menu=makePanel(1024,1340,.6,buildMenu);XR.info=makePanel(1024,1300,.52,buildInfo);XR.ui.add(XR.menu.mesh,XR.info.mesh);
   const S=()=>state;
-  XR.menu.sigFn=()=>{const s=S();return JSON.stringify([XR.tab,s.lens,s.technique,s.peel,Math.round(s.cutDepth),Math.round(XR.lensR*200),Math.round(s.ctxOpacity*100),Math.round(s.explode*100),XR.labelMode,!!XR.locked,s.visible.join(),s.region,!!s.regionContext,XR.mode,!!XR.supAR,!!XR.supVR,current&&current.key]);};
+  XR.menu.sigFn=()=>{const s=S();return JSON.stringify([XR.tab,s.lens,s.technique,s.peel,Math.round(s.cutDepth),Math.round(XR.lensR*200),Math.round(s.ctxOpacity*100),Math.round(s.explode*100),XR.labelMode,!!XR.locked,s.visible.join(),s.region,!!s.regionContext,XR.mode,XR.sessionMode,!!XR.supAR,!!XR.supVR,current&&current.key]);};
   XR.info.sigFn=()=>{const s=S(),tk=(typeof ST!=='undefined'&&ST.task)?[ST.task.k,!!ST.task.practice,Math.ceil((performance.now()-ST.t0)/1000)]:0;return JSON.stringify([tk,chosen&&chosen.name,s.selected.length,s.selected[0],s.selected[s.selected.length-1],!!s.isolate,!!s.context]);};
   XR.wrist=makePanel(640,520,.17,buildWrist);XR.wrist.mesh.visible=false;scene.add(XR.wrist.mesh);
-  XR.wrist.sigFn=()=>{const s=S();return JSON.stringify([s.lens,s.technique,XR.labelMode,!!XR.panelsOn,XR.mode,!!XR.supAR,!!XR.supVR,!!XR.locked]);};
+  XR.confirm=makePanel(760,340,.36,buildConfirm);XR.confirm.mesh.visible=false;XR.confirm.mesh.renderOrder=45;XR.confirm.mesh.material.depthTest=false;scene.add(XR.confirm.mesh);
+  XR.wrist.sigFn=()=>{const s=S();return JSON.stringify([s.lens,s.technique,XR.labelMode,!!XR.panelsOn,XR.mode,XR.sessionMode,!!XR.supAR,!!XR.supVR,!!XR.locked]);};
   XR.scaleTag=makePanel(320,96,.12,(p,g)=>{g.font=`700 52px ${DFONT}`;g.fillStyle=C.ink;g.textAlign='center';g.fillText(Math.round(atlasRoot.scale.x*200)+'%',160,66);g.textAlign='left';});XR.scaleTag.mesh.visible=false;scene.add(XR.scaleTag.mesh);
 }
-function panelsFor(){return [XR.menu,XR.info,XR.wrist].filter(p=>p&&p.mesh.visible&&(p.mesh.parent===scene||XR.ui.visible));}
+function panelsFor(){return [XR.confirm,XR.menu,XR.info,XR.wrist].filter(p=>p&&p.mesh.visible&&(p.mesh.parent===scene||XR.ui.visible));}
 function panelHit(c){
   const o=new T.Vector3().setFromMatrixPosition(c.matrixWorld),d=new T.Vector3(0,0,-1).transformDirection(c.matrixWorld);
   XR.uiRay.ray.set(o,d);const hits=XR.uiRay.intersectObjects(panelsFor().map(p=>p.mesh),false);
@@ -1772,7 +1797,7 @@ function buildWrist(p,g){
     {label:XR.panelsOn?'Hide panels':'Show panels',on:!XR.panelsOn,act:()=>{XR.panelsOn=!XR.panelsOn;},fs:24},
     {label:'Bring body',act:()=>{if(!XR.locked)bringBody();}},
     {label:XR.mode==='immersive-ar'?'Switch to VR':'Switch to AR',act:()=>switchXR(),fs:26,wide:true}];
-  items.forEach((it,i)=>{if(it.wide){B(p,24,430,590,64,it.label,it.act,{fs:it.fs,disabled:XR.mode==='immersive-ar'?!XR.supVR:!XR.supAR});return;}const col=i%3,row=Math.floor(i/3);B(p,24+col*200,90+row*170,190,150,it.label,it.act,{on:it.on,fs:it.fs||30});});
+  items.forEach((it,i)=>{if(it.wide){B(p,24,430,590,64,it.label,it.act,{fs:it.fs,disabled:!canSwitch()});return;}const col=i%3,row=Math.floor(i/3);B(p,24+col*200,90+row*170,190,150,it.label,it.act,{on:it.on,fs:it.fs||30});});
 }
 function cycleLabels(){XR.labelMode={off:'selected',selected:'all',all:'off'}[XR.labelMode];XR.occStamp=0;xrMarkDirty();}
 function placeWrist(head){
@@ -1793,7 +1818,7 @@ renderer.xr.addEventListener('sessionstart',()=>{
   if(!XR.ctrls.length)setupControllers();
   xrSaved={bg:scene.background};camera.clearViewOffset();camAnim=null;
   const vr=XR.mode!=='immersive-ar';XR.platCol=platMat.color.getHex();
-  if(vr){if(!XR.room)XR.room=buildHospital();scene.add(XR.room);XR.roomPlaced=false;ground.visible=false;platMat.color.set(0x5d6a73);scene.background=new T.Color(0xe3eeeb);}
+  XR.roomPlaced=false;XR.needRecenter=true;applyView(vr?'immersive-vr':'immersive-ar');
   XR.ui.visible=true;XR.panelsOn=true;XR.scaleSet=!!XR.keepScale;atlasRoot.scale.setScalar(XR.keepScale||.5);XR.keepScale=0;atlasRoot.position.set(0,.7,-1.05);atlasRoot.rotation.set(0,0,0);XR.needRecenter=true;XR.recenterTries=60;
   details=false;setState(s=>({explode:0}));hover.hidden=true;lensRing.hidden=true;labelLayer.style.display='none';focusLabel.hidden=true;
   XR.lastT=performance.now();xrMarkDirty();xrFrame=xrTick;
@@ -1802,7 +1827,7 @@ renderer.xr.addEventListener('sessionend',()=>{
   setTimeout(()=>{render();},0);xrFrame=null;if(XR.pendingSwitch){const m=XR.pendingSwitch;XR.pendingSwitch=null;setTimeout(()=>startXR(m,true),60);}if(current&&current.key==='maleVR'&&cache.male){activate(cache.male);buildSystemList();render();}atlasRoot.scale.setScalar(1);atlasRoot.position.set(0,0,0);atlasRoot.rotation.set(0,0,0);
   if(XR.room)scene.remove(XR.room);scene.background=xrSaved?xrSaved.bg:null;if(XR.platCol!==undefined)platMat.color.setHex(XR.platCol);
   LENS_U.uLensMode.value=0;INPUT.forEach(i=>{i.grabbing=false;});XR.grab=null;if(XR.lensMesh)XR.lensMesh.visible=false;XR.sprites.forEach(s=>{scene.remove(s.sp);scene.remove(s.line);});XR.sprites.clear();
-  if(XR.ui)XR.ui.visible=false;if(XR.wrist)XR.wrist.mesh.visible=false;XR.ctrls.forEach(c=>c.userData.dot.visible=false);
+  if(XR.ui)XR.ui.visible=false;if(XR.wrist)XR.wrist.mesh.visible=false;if(XR.confirm)XR.confirm.mesh.visible=false;XR.ctrls.forEach(c=>c.userData.dot.visible=false);
   labelLayer.style.display='';setOffset(0,0);fit(state.view,amount);dirty=true;
 });
 function edge(src,b){const g=src&&src.gamepad;if(!g||!g.buttons[b])return false;const key=src.handedness+b,now=g.buttons[b].pressed,was=!!XR.prevBtn[key];XR.prevBtn[key]=now;return now&&!was;}
@@ -1852,7 +1877,7 @@ function xrTick(){
     c.userData.line.scale.z=h?h.dist:(isHand?.45:1.4);c.userData.line.material.opacity=isHand?.45:.7;c.userData.dot.visible=!!h;
     if(h){c.userData.dot.position.copy(h.point);c.userData.dot.quaternion.copy(h.p.mesh.getWorldQuaternion(new T.Quaternion()));c.userData.dot.translateZ(.002);updHL(h.p,h.bi);hovered.add(h.p);}
     if(near)panelsFor().forEach(p=>{if(p.hover>=0)hovered.add(p);});}
-  [XR.menu,XR.info,XR.wrist].forEach(p=>{if(!hovered.has(p))updHL(p,-1);});
+  [XR.menu,XR.info,XR.wrist,XR.confirm].forEach(p=>{if(p&&!hovered.has(p))updHL(p,-1);});
   if(typeof ST!=='undefined'&&ST.task&&now-(XR.taskT||0)>500){XR.taskT=now;XR.info.dirty=true;}
   // redraw at most one panel per frame to keep frame time steady
   if(XR.wrist.dirty&&XR.wrist.mesh.visible)drawPanel(XR.wrist);else if(XR.menu.dirty)drawPanel(XR.menu);else if(XR.info.dirty)drawPanel(XR.info);
@@ -1930,7 +1955,7 @@ async function prewarmVR(){
     await wait(800);
     if(!XR.ctrls.length){setupControllers();await wait(60);}
     if(!XR.room){XR.room=buildHospital();await wait(60);}
-    for(const pnl of [XR.menu,XR.info,XR.wrist]){drawPanel(pnl);await wait(60);}
+    for(const pnl of [XR.menu,XR.info,XR.wrist,XR.confirm]){drawPanel(pnl);await wait(60);}
     const reps=new Map(),sig=m=>m.type+(m.map?'M':'')+(m.transparent?'T':'')+(m.vertexColors?'V':'')+m.side+(m.depthTest?'':'D')+(m.wireframe?'W':'');
     const collect=o=>o&&o.traverse(x=>{const m=x.material;if(!m||Array.isArray(m))return;const k=sig(m)+(x.isInstancedMesh?'I':'');if(!reps.has(k))reps.set(k,x);});
     [...INPUT.map(i=>i.hand&&i.hand.userData.vis),XR.room,XR.ui,XR.wrist&&XR.wrist.mesh,XR.lensMesh,XR.scaleTag&&XR.scaleTag.mesh,...XR.ctrls,...INPUT.map(i=>i.grip)].forEach(collect);
