@@ -543,8 +543,8 @@ button.chip-sm:hover{border-color:var(--hema);color:var(--ink)}
         <section><h3>Look inside</h3><p>Open the magnifier on the right. Choose <b>Lens</b>, <b>X-ray</b>, <b>Cutaway</b> or <b>Peel</b>, then pick how deep to go: skin, muscle, bone or vessels. The lens follows your pointer and can be locked to a selection.</p></section>
         <section><h3>Labels and explode</h3><p>The tag button turns labels on and off; a dashed label means the structure is hidden behind something. Use the <b>Explode</b> slider to pull the body apart.</p></section>
         <section><h3>VR and AR</h3><p>With a headset connected, <b>Enter VR</b> (virtual anatomy lab) and <b>Enter AR</b> (the body in your real room) appear at the top. Inside the headset, press <b>Switch to AR / VR</b> in the menu or quick menu and confirm: it changes instantly, without leaving the headset.</p></section>
-        <section><h3>Headset: controllers</h3><dl class="shortcuts"><dt>Trigger</dt><dd>Select a structure or press a button</dd><dt>Trigger on top bar</dt><dd>Hold to move a panel</dd><dt>Grip on body</dt><dd>Move and turn the body</dd><dt>Both grips</dt><dd>Pull apart / push together to resize</dd><dt>Grip at far body</dt><dd>Pull it within reach</dd><dt>Grip on panel</dt><dd>Move the panel</dd><dt>Right stick</dt><dd>Turn (left/right), resize (up/down)</dd><dt>Left stick</dt><dd>Layer depth (up/down), lens size or cut depth (left/right)</dd><dt>B / Y</dt><dd>Clear selection</dd><dt>A / X</dt><dd>Confirm a study answer</dd><dt>Left controller to face</dt><dd>Quick menu</dd></dl></section>
-        <section><h3>Headset: hands</h3><dl class="shortcuts"><dt>Pinch + release</dt><dd>Select a structure or press a button</dd><dt>Fingertip touch</dt><dd>Press a button directly</dd><dt>Pinch + hold top bar</dt><dd>Move a panel</dd><dt>Fist on body</dt><dd>Move the body</dd><dt>Two fists on body</dt><dd>Resize and turn</dd><dt>Pinch + hold far body</dt><dd>Pull it within reach</dd><dt>Fist on panel</dt><dd>Move the panel</dd><dt>Left palm to face</dt><dd>Quick menu</dd></dl><p style="margin-top:8px!important"><b>Bring body</b> (quick menu) pulls the body within reach without walking. <b>Lock body</b> (Tools tab) keeps the body still. <b>Recenter</b> brings the body and panels back in front of you.</p></section>
+        <section><h3>Headset: controllers</h3><dl class="shortcuts"><dt>Trigger</dt><dd>Select a structure or press a button</dd><dt>Trigger on panel bar</dt><dd>Hold to move a panel from a distance; pull your hand back to bring it closer</dd><dt>Grip on body</dt><dd>Move and turn the body</dd><dt>Both grips</dt><dd>Pull apart / push together to resize</dd><dt>Grip at far body</dt><dd>Pull it within reach</dd><dt>Grip on panel</dt><dd>Move the panel</dd><dt>Right stick</dt><dd>Turn (left/right), resize (up/down)</dd><dt>Left stick</dt><dd>Layer depth (up/down), lens size or cut depth (left/right)</dd><dt>B / Y</dt><dd>Clear selection</dd><dt>A / X</dt><dd>Confirm a study answer</dd><dt>Left controller to face</dt><dd>Quick menu</dd></dl></section>
+        <section><h3>Headset: hands</h3><dl class="shortcuts"><dt>Pinch + release</dt><dd>Select a structure or press a button</dd><dt>Fingertip touch</dt><dd>Press a button directly</dd><dt>Pinch + hold panel bar</dt><dd>Move a panel from a distance; pull your hand back to bring it closer</dd><dt>Fist on body</dt><dd>Move the body</dd><dt>Two fists on body</dt><dd>Resize and turn</dd><dt>Pinch + hold far body</dt><dd>Pull it within reach</dd><dt>Fist on panel</dt><dd>Move the panel</dd><dt>Left palm to face</dt><dd>Quick menu</dd></dl><p style="margin-top:8px!important"><b>Bring body</b> (quick menu) pulls the body within reach without walking. <b>Lock body</b> (Tools tab) keeps the body still. <b>Recenter</b> brings the body and panels back in front of you.</p></section>
         <section><h3>Keyboard</h3><dl class="shortcuts"><dt><kbd>/</kbd></dt><dd>Search</dd><dt><kbd>0</kbd>–<kbd>6</kbd></dt><dd>Regions</dd><dt><kbd>L</kbd></dt><dd>Look-inside tools</dd><dt><kbd>T</kbd></dt><dd>Labels</dd><dt><kbd>H</kbd> <kbd>F</kbd> <kbd>I</kbd></dt><dd>Highlight, Focus, Isolate</dd><dt><kbd>Z</kbd></dt><dd>Zoom to selection</dd><dt><kbd>E</kbd></dt><dd>Explode</dd><dt><kbd>R</kbd></dt><dd>Reset</dd><dt><kbd>Esc</kbd></dt><dd>Close</dd></dl></section>
       </div>
       <p class="attrib">Anatomy data: BodyParts3D, © DBCLS, CC BY 4.0</p>
@@ -1467,8 +1467,8 @@ function buildMenu(p,g){
     B(p,40,y,W-80,66,s.regionContext?'Surroundings shown faintly':'Show surroundings faintly',()=>setState(st=>({regionContext:!st.regionContext})),{on:s.regionContext&&s.region!=='all',disabled:s.region==='all'});
   }else{
     g.font=`500 27px ${FONT}`;g.fillStyle=C.ink2;
-    const HELP=[['CONTROLLERS',['Trigger: select a structure or press a button.','Trigger held on a panel\'s top bar: move the panel.','Grip on the body: move and turn it. Both grips: pull apart / push together to resize.','Grip pointing at a far-away body: pull it within reach.','Grip on a panel: move the panel.','Right stick: turn the body (left/right), resize (up/down).','Left stick: layer depth (up/down), lens size or cut depth (left/right).','B / Y: clear selection.  A / X: confirm a study answer.','Quick menu: raise the left controller near your face.']],
-      ['HANDS',['Pinch and release: select a structure or press a button.','Touch a button with your index fingertip to press it.','Pinch and hold on a panel\'s top bar: move the panel.','Fist on the body: move it. Two fists on the body: resize and turn.','Pinch and hold on a far-away body: pull it within reach.','Fist on a panel: move the panel.','Quick menu: turn your left palm toward your face.']],
+    const HELP=[['CONTROLLERS',['Trigger: select a structure or press a button.','Point at the bar under a panel (it lights up and the panel is outlined), then hold the trigger to move it. Pull your hand back to bring it closer, push to send it away.','Grip on the body: move and turn it. Both grips: pull apart / push together to resize.','Grip pointing at a far-away body: pull it within reach.','Grip on a panel: move the panel.','Right stick: turn the body (left/right), resize (up/down).','Left stick: layer depth (up/down), lens size or cut depth (left/right).','B / Y: clear selection.  A / X: confirm a study answer.','Quick menu: raise the left controller near your face.']],
+      ['HANDS',['Pinch and release: select a structure or press a button.','Touch a button with your index fingertip to press it.','Point at the bar under a panel until it lights up, then pinch and hold to move it from a distance. Pull your hand back to bring it closer.','Fist on the body: move it. Two fists on the body: resize and turn.','Pinch and hold on a far-away body: pull it within reach.','Fist on a panel: move the panel.','Quick menu: turn your left palm toward your face.']],
       ['TIPS',['Bring body (quick menu) pulls the body within reach.','Lock body (Tools tab) keeps the body still.','Recenter brings the body and panels back in front of you.','Switch to AR / VR from the header or the quick menu, then confirm. It changes instantly, without leaving the headset.']]];
     g.textBaseline='alphabetic';
     for(const [hd,lines] of HELP){g.font=`700 24px ${FONT}`;g.fillStyle=C.hema;g.fillText(hd,44,y+14);y+=40;g.font=`500 23px ${FONT}`;g.fillStyle=C.ink2;
@@ -1529,12 +1529,34 @@ function recenter(){
   atlasRoot.position.copy(head).addScaledVector(fwd,.5+sc*.2);atlasRoot.position.y=Math.max(0,head.y-1.75*sc-.1);
   atlasRoot.rotation.set(0,Math.atan2(-fwd.x,-fwd.z),0);placePanels(head,fwd);return true;
 }
-function facePanel(m,head){m.rotation.set(-.1,Math.atan2(head.x-m.position.x,head.z-m.position.z),0,'YXZ');}
+function facePanel(m,head){m.lookAt(head);}
 function placePanels(head,fwd){
-  XR.ui.position.set(0,0,0);XR.ui.rotation.set(0,0,0);const right=new T.Vector3(-fwd.z,0,fwd.x),y=Math.max(.95,head.y-.32);
-  const off=.62+Math.max(0,atlasRoot.scale.x-.5)*.3;const put=(m,side)=>{m.position.copy(head).addScaledVector(fwd,.7).addScaledVector(right,side*off);m.position.y=y;facePanel(m,head);};
+  XR.ui.position.set(0,0,0);XR.ui.rotation.set(0,0,0);const right=new T.Vector3(-fwd.z,0,fwd.x),y=Math.max(.7,head.y-.2);
+  const off=.42+Math.max(0,atlasRoot.scale.x-.5)*.25;const put=(m,side)=>{m.position.copy(head).addScaledVector(fwd,.48).addScaledVector(right,side*off);m.position.y=y;facePanel(m,head);};
   put(XR.menu.mesh,-1);put(XR.info.mesh,1);
 }
+function rrShape(w,h,r){const s=new T.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s;}
+function addGrabBar(p){
+  const prm=p.mesh.geometry.parameters,W=prm.width,Hh=prm.height;
+  const bar=new T.Mesh(new T.ShapeGeometry(rrShape(.16,.018,.009)),new T.MeshBasicMaterial({color:0x9aa5ae,transparent:true,opacity:.45,depthWrite:false}));
+  bar.position.set(0,-Hh/2-.035,.004);bar.renderOrder=42;p.mesh.add(bar);
+  const hit=new T.Mesh(new T.PlaneGeometry(.3,.075),new T.MeshBasicMaterial({visible:false}));hit.position.copy(bar.position);hit.userData.panel=p;p.mesh.add(hit);
+  const glow=new T.Mesh(new T.ShapeGeometry(rrShape(W+.024,Hh+.024,.03)),new T.MeshBasicMaterial({color:0x7d70ff,transparent:true,opacity:.55,depthWrite:false}));
+  glow.position.z=-.003;glow.visible=false;glow.renderOrder=39;p.mesh.add(glow);
+  p.bar=bar;p.barHitMesh=hit;p.glow=glow;
+}
+function barHit(c){const ps=[XR.menu,XR.info].filter(p=>p&&p.barHitMesh&&XR.ui.visible&&p.mesh.visible);if(!ps.length)return null;
+  const o=new T.Vector3().setFromMatrixPosition(c.matrixWorld),d=new T.Vector3(0,0,-1).transformDirection(c.matrixWorld);XR.uiRay.ray.set(o,d);
+  const hs=XR.uiRay.intersectObjects(ps.map(p=>p.barHitMesh),false);return hs.length?{p:hs[0].object.userData.panel,point:hs[0].point,dist:hs[0].distance}:null;}
+function startRayDrag(inp,c,bh){
+  const head=new T.Vector3().setFromMatrixPosition(renderer.xr.getCamera().matrixWorld),cp=new T.Vector3().setFromMatrixPosition(c.matrixWorld);
+  inp.panelDrag={p:bh.p,dist:bh.dist,hand:false,viaSelect:true,ray:true,hd0:cp.distanceTo(head),off:bh.p.mesh.position.clone().sub(bh.point)};
+  if(inp.pinch)inp.pinch.ok=false;pulse(c,.35);
+}
+function updateBars(){const now=performance.now();for(const p of [XR.menu,XR.info]){if(!p||!p.bar)continue;
+  const drag=INPUT.some(i=>i.panelDrag&&i.panelDrag.p===p),hot=drag||p.barHot,warm=hot||p.rayOn;
+  p.bar.material.color.setHex(hot?0x4636b8:0x9aa5ae);p.bar.material.opacity=hot?1:warm?.85:.45;const k=hot?1.25:1;p.bar.scale.set(k,k,1);
+  p.glow.visible=hot;p.glow.material.opacity=drag?.75:.5;}}
 function rayPoint(c,d){const o=new T.Vector3().setFromMatrixPosition(c.matrixWorld),dir=new T.Vector3(0,0,-1).transformDirection(c.matrixWorld);return o.addScaledVector(dir,d);}
 function panelNear(pt){for(const p of [XR.menu,XR.info]){if(!XR.ui.visible)break;const L=p.mesh.worldToLocal(pt.clone()),prm=p.mesh.geometry.parameters;if(Math.abs(L.x)<prm.width/2+.04&&Math.abs(L.y)<prm.height/2+.04&&Math.abs(L.z)<.12)return p;}return null;}
 function startPanelDrag(inp){
@@ -1543,7 +1565,9 @@ function startPanelDrag(inp){
   else{const h=panelHit(inp.ctrl);if(h&&h.p!==XR.wrist){pnl=h.p;dist=h.dist;anchor=h.point.clone();}}
   if(!pnl)return false;inp.panelDrag={p:pnl,dist,hand:isH,off:pnl.mesh.position.clone().sub(anchor)};pulse(inp.ctrl,.3);return true;
 }
-function updatePanelDrags(head){for(const inp of INPUT){const d=inp.panelDrag;if(!d)continue;const a=d.hand?grabPoint(inp,new T.Vector3()):rayPoint(inp.ctrl,d.dist);if(!a)continue;
+function updatePanelDrags(head){for(const inp of INPUT){const d=inp.panelDrag;if(!d)continue;let dist=d.dist;
+  if(d.ray){const cp=new T.Vector3().setFromMatrixPosition(inp.ctrl.matrixWorld);dist=Math.max(.3,Math.min(2.5,d.dist+(cp.distanceTo(head)-d.hd0)*3));}
+  const a=d.hand?grabPoint(inp,new T.Vector3()):rayPoint(inp.ctrl,dist);if(!a)continue;
   d.p.mesh.position.lerp(a.add(d.off),.5);d.p.mesh.position.y=Math.max(.5,d.p.mesh.position.y);facePanel(d.p.mesh,head);}}
 function updHL(p,bi){if(p.hover===bi)return;p.hover=bi;
   if(!p.hl){p.hl=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:0x4636b8,transparent:true,opacity:.18,depthWrite:false}));p.hl.renderOrder=41;p.mesh.add(p.hl);}
@@ -1724,6 +1748,7 @@ function setupControllers(){
       if(inputIsHand(inp)){
         if(inp.hand.userData.fist&&inp.fistT&&now-inp.fistT>150)return;
         const h=panelHit(c);
+        {const bh=barHit(c);if(bh){startRayDrag(inp,c,bh);return;}}
         if(h&&h.bi<0&&h.y<130&&h.p!==XR.wrist){onSelect(c);return;}
         /* remember what the hand pointed at when the pinch began: the ray shifts as the fingers close and open */
         inp.pinch={t:now,ok:true,hit:h&&h.bi>=0?{p:h.p,b:h.p.buttons[h.bi]}:null,onPanel:!!h,near:!!c.userData.nearPanel,m:c.matrixWorld.clone()};
@@ -1746,8 +1771,8 @@ function setupControllers(){
     const hand=renderer.xr.getHand(k);inp.hand=hand;hand.userData.vis=makeHandVis();hand.addEventListener('connected',e=>{hand.userData.src=e.data;});hand.addEventListener('disconnected',()=>{hand.userData.src=null;if(hand.userData.vis)hand.userData.vis.visible=false;releaseInput(inp);});scene.add(hand);
   }
   XR.lensMesh=new T.Mesh(new T.SphereGeometry(1,32,16),new T.MeshBasicMaterial({color:0x9c92ff,wireframe:true,transparent:true,opacity:.22,depthTest:false}));XR.lensMesh.visible=false;XR.lensMesh.renderOrder=29;scene.add(XR.lensMesh);
-  XR.ui=new T.Group();scene.add(XR.ui);
-  XR.menu=makePanel(1024,1340,.6,buildMenu);XR.info=makePanel(1024,1300,.52,buildInfo);XR.ui.add(XR.menu.mesh,XR.info.mesh);
+  XR.ui=new T.Group();XR.ui.visible=false;scene.add(XR.ui);
+  XR.menu=makePanel(1024,1340,.6,buildMenu);XR.info=makePanel(1024,1300,.52,buildInfo);XR.ui.add(XR.menu.mesh,XR.info.mesh);addGrabBar(XR.menu);addGrabBar(XR.info);
   const S=()=>state;
   XR.menu.sigFn=()=>{const s=S();return JSON.stringify([XR.tab,s.lens,s.technique,s.peel,Math.round(s.cutDepth),Math.round(XR.lensR*200),Math.round(s.ctxOpacity*100),Math.round(s.explode*100),XR.labelMode,!!XR.locked,s.visible.join(),s.region,!!s.regionContext,XR.mode,XR.sessionMode,!!XR.supAR,!!XR.supVR,current&&current.key]);};
   XR.info.sigFn=()=>{const s=S(),tk=(typeof ST!=='undefined'&&ST.task)?[ST.task.k,!!ST.task.practice,Math.ceil((performance.now()-ST.t0)/1000)]:0;return JSON.stringify([tk,chosen&&chosen.name,s.selected.length,s.selected[0],s.selected[s.selected.length-1],!!s.isolate,!!s.context]);};
@@ -1766,6 +1791,7 @@ function panelHit(c){
 function pressButton(p,bi,c){const b=p.buttons[bi];if(!b||b.disabled)return;b.act&&b.act();xrMarkDirty();p.flash=performance.now();pulse(c,.5);}
 function onSelect(c){
   XR.pointerCtrl=c;const inp=c.userData.inp;
+  {const bh=barHit(c);if(bh){startRayDrag(inp,c,bh);return;}}
   const h=panelHit(c);
   if(h){if(h.bi>=0)pressButton(h.p,h.bi,c);else if(h.y<130&&h.p!==XR.wrist){inp.panelDrag={p:h.p,dist:h.dist,hand:false,viaSelect:true,off:h.p.mesh.position.clone().sub(h.point)};pulse(c,.3);}return;}
   if(c.userData.nearPanel)return;
@@ -1869,15 +1895,19 @@ function xrTick(){
   // panels, wrist menu, scale readout
   XR.ui.visible=XR.panelsOn;updatePanelDrags(head);placeWrist(head);
   if(now-(XR.scaleShown||0)<900){const t=XR.scaleTag;t.mesh.visible=true;t.mesh.position.copy(atlasRoot.localToWorld(new T.Vector3(0,1.85,0)));t.mesh.lookAt(head);if(now-(t.t||0)>120){t.t=now;drawPanel(t);}}else XR.scaleTag.mesh.visible=false;
-  const hovered=new Set();
+  const hovered=new Set();[XR.menu,XR.info].forEach(p=>{if(p){p.barHot=false;p.rayOn=false;}});
   for(const c of XR.ctrls){const inp=c.userData.inp,isHand=inputIsHand(inp);
     const near=isHand?pokePanels(inp):false;c.userData.nearPanel=near;
-    const h=!near&&c.userData.line.visible&&c.userData.src?panelHit(c):null;
+    let h=!near&&c.userData.line.visible&&c.userData.src?panelHit(c):null;
+    const bh=!near&&c.userData.src&&c.userData.line.visible?barHit(c):null;
+    if(h&&h.p)h.p.rayOn=true;
+    if(bh&&(!h||bh.dist<h.dist)){bh.p.barHot=true;h={p:bh.p,bi:-1,point:bh.point,dist:bh.dist};}
+    if(inp.panelDrag&&inp.panelDrag.ray){const dd=inp.panelDrag;dd.p.barHot=true;}
     c.userData.line.visible=!!c.userData.src&&c.userData.src.targetRayMode!=='gaze'&&!near&&!(isHand&&inp.hand.userData.fist);
     c.userData.line.scale.z=h?h.dist:(isHand?.45:1.4);c.userData.line.material.opacity=isHand?.45:.7;c.userData.dot.visible=!!h;
     if(h){c.userData.dot.position.copy(h.point);c.userData.dot.quaternion.copy(h.p.mesh.getWorldQuaternion(new T.Quaternion()));c.userData.dot.translateZ(.002);updHL(h.p,h.bi);hovered.add(h.p);}
     if(near)panelsFor().forEach(p=>{if(p.hover>=0)hovered.add(p);});}
-  [XR.menu,XR.info,XR.wrist,XR.confirm].forEach(p=>{if(p&&!hovered.has(p))updHL(p,-1);});
+  [XR.menu,XR.info,XR.wrist,XR.confirm].forEach(p=>{if(p&&!hovered.has(p))updHL(p,-1);});updateBars();
   if(typeof ST!=='undefined'&&ST.task&&now-(XR.taskT||0)>500){XR.taskT=now;XR.info.dirty=true;}
   // redraw at most one panel per frame to keep frame time steady
   if(XR.wrist.dirty&&XR.wrist.mesh.visible)drawPanel(XR.wrist);else if(XR.menu.dirty)drawPanel(XR.menu);else if(XR.info.dirty)drawPanel(XR.info);
