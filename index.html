@@ -593,7 +593,7 @@ const SYSTEMS=[
 ];
 SYSTEMS.push({id:'pregnancy',name:'Pregnancy reference',color:'#e8a1a5',description:'Placenta and umbilical structures from a pregnancy reference model. They are kept separate from the adult anatomy and hidden by default.'});
 const SYS_INDEX=Object.fromEntries(SYSTEMS.map((s,i)=>[s.id,i]));
-const DEFAULT_VISIBLE=['cardiac','sensory','skeletal','muscular','arterial','venous','nervous','respiratory','digestive','urinary','lymphatic','endocrine','reproductive','connective'];
+const DEFAULT_VISIBLE=['cardiac','sensory','skeletal','muscular','arterial','venous','nervous','respiratory','digestive','urinary','lymphatic','endocrine','connective'];
 const DATASETS={
  maleVR:{metaId:'vrmeta-data',geoId:'vrgeo-data',pieces:2234,source:'',caption:'',visible:DEFAULT_VISIBLE,suggested:[],sourceUrl:'',note:''},
  male:{metaId:'meta-data',geoId:'geo-data',pieces:2234,source:'BodyParts3D',caption:'Adult human · male',visible:DEFAULT_VISIBLE,
@@ -2260,7 +2260,7 @@ function startTask(st){
   hideOverlay();ST.task=st;ST.counts={m:0,s:0,t:0};
   const tid=st.tech.id;
   chosen=null;details=false;camBefore=null;
-  setState(s=>({...initial(),ui:'visanatomy',technique:tid,lens:true,peel:1,labels:false,lensLock:false,reset:s.reset+1}));
+  setState(s=>({...initial(),visible:[...initial().visible,'reproductive'],ui:'visanatomy',technique:tid,lens:true,peel:1,labels:false,lensLock:false,reset:s.reset+1}));
   $('explode').value=0;
   taskBar.hidden=false;$('tbStep').textContent=(st.practice?'Practice':'Task '+st.k+' of 6')+' · '+st.tech.name;$('tbPrompt').textContent=st.task.prompt;
   $('tbConfirm').disabled=true;$('tbSel').textContent='Nothing selected';ST.t0=performance.now();
